@@ -30,3 +30,28 @@ def rank_domain_bottlenecks(domain_scores: dict[str, Any]) -> list[dict[str, Any
         for dom, val in (domain_scores or {}).items()
     ]
     return sorted(rows, key=lambda r: (r["score"], r["domain"]))
+
+
+def summarize_release_gate_analytics(release: dict[str, Any], report: dict[str, Any]) -> dict[str, Any]:
+    """Assemble blocker pressure, weakest domains, and readiness posture for one release."""
+    pressure = compute_blocker_pressure_index(report.get("blockers", []))
+    bottlenecks = rank_domain_bottlenecks(report.get("domain_scores", {}))
+    weakest = bottlenecks[0]["domain"] if bottlenecks else "none"
+    return {
+        "release_id": release.get("id"),
+        "version": release.get("version", ""),
+        "decision": report.get("decision", "BLOCKED"),
+        "readiness_score": float(report.get("readiness_score", 0.0)),
+        "pressure": pressure,
+        "weakest_domain": weakest,
+        "domain_bottlenecks": bottlenecks,
+    }
+
+
+def summarize_portfolio_gate_analytics(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize average blocker pressure and clear vs constrained releases."""
+    if not items:
+        return {"evaluated_releases": 0, "average_pressure": 0.0, "clear_releases": 0}
+    avg_p = round(sum(i["pressure"]["pressure_index"] for i in items) / len(items), 1)
+    clear_cnt = sum(1 for i in items if i["pressure"]["blocker_count"] == 0)
+    return {"evaluated_releases": len(items), "average_pressure": avg_p, "clear_releases": clear_cnt}
