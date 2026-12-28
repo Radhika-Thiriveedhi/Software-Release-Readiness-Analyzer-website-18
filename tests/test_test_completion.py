@@ -28,3 +28,10 @@ def test_empty_test_suite():
     assert res["total"] == 0
     assert res["execution_rate"] == 0.0
     assert res["pass_rate"] == 0.0
+
+
+def test_completion_checker_rates():
+    from analyzer.test_completion_checker import check_test_completion
+
+    out = check_test_completion([{"id": 1, "status": "passed", "priority": "critical"}, {"id": 2, "status": "failed", "priority": "high"}])
+    assert out["passed"] == 1 and out["failed_count"] == 1
