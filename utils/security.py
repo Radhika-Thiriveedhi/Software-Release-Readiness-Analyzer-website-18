@@ -43,3 +43,39 @@ def apply_security_headers(response: Response) -> Response:
     response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     return response
+
+from typing import Any
+from urllib.parse import urlparse
+
+
+def is_safe_redirect_url(target: str) -> bool:
+    """Validate that a redirect destination stays strictly on local origin."""
+    cleaned = (target or "").strip()
+    if not cleaned or cleaned.startswith("//") or "\\" in cleaned:
+        return False
+    parsed = urlparse(cleaned)
+    return not parsed.scheme and not parsed.netloc and cleaned.startswith("/")
+
+
+def sanitize_csv_cell(value: Any) -> str:
+    """Escape leading spreadsheet formula characters to mitigate formula injection."""
+    if value is None:
+        return ""
+    text = str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
+
+def audit_runtime_config(config_obj) -> dict[str, Any]:
+    """Summarize Flask runtime security flags without revealing secret strings."""
+    secret = str(config_obj.get("SECRET_KEY", ""))
+    weak = len(secret) < 20 or "dev-session" in secret or "test-secret" in secret
+    return {
+        "csrf_enabled": bool(config_obj.get("WTF_CSRF_ENABLED", False)),
+        "httponly_cookie": bool(config_obj.get("SESSION_COOKIE_HTTPONLY", False)),
+        "samesite": str(config_obj.get("SESSION_COOKIE_SAMESITE", "")),
+        "testing": bool(config_obj.get("TESTING", False)),
+        "max_content_mb": round(int(config_obj.get("MAX_CONTENT_LENGTH", 0)) / (1024 * 1024), 2),
+        "weak_secret_warning": weak,
+    }
