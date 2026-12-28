@@ -15,3 +15,10 @@ def test_verify_platform_smoke_succeeds():
 
     out = run_smoke_verification()
     assert out["ok"] is True and out["release_count"] >= 1
+
+
+def test_ci_workflow_exists():
+    from pathlib import Path
+
+    wf = Path(__file__).resolve().parent.parent / ".github/workflows/ci.yml"
+    assert wf.is_file() and "pytest -q" in wf.read_text(encoding="utf-8")
