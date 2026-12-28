@@ -20,3 +20,19 @@ def test_formatting_and_badges():
     assert format_date("2026-12-28")
     assert format_timestamp("")
     assert isinstance(relative_due_label("2027-01-15"), str)
+
+
+def test_allowed_extension_checks():
+    from utils.file_handler import allowed_file
+
+    assert allowed_file("audit.pdf", {"pdf", "md"}) is True
+    assert allowed_file("malware.exe", {"pdf", "md"}) is False
+    assert allowed_file("noext", {"pdf", "md"}) is False
+
+
+def test_ensure_directory_creates(tmp_path):
+    from utils.file_handler import ensure_directory
+
+    target = tmp_path / "a" / "b"
+    ensure_directory(target)
+    assert target.is_dir()
