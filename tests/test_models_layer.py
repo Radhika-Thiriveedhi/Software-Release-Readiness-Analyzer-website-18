@@ -13,3 +13,13 @@ def test_model_joined_queries_seeded(app_factory):
         assert approval_model.get_approval_by_id(conn, approvals[0]["id"]) is not None
         assert isinstance(rule_model.list_rules(conn), list)
         assert isinstance(rule_model.list_rules(conn, release_id=1, include_global=False), list)
+
+
+def test_history_and_bug_model(app_factory):
+    app = app_factory("modbh", seed_data=True)
+    with app.app_context():
+        conn = get_db()
+        assert isinstance(release_model.list_analysis_history(conn, release_id=1), list)
+        assert isinstance(release_model.list_analysis_history(conn, release_id=None), list)
+        bid = bug_model.create_bug(conn, 1, "BUG-991", "Memory leak on pool close")
+        assert bid > 0
