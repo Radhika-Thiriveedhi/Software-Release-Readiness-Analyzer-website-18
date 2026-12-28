@@ -20,3 +20,16 @@ def test_bug_severity_and_resolution_counts():
     assert res["resolved_total"] == 2
     assert res["unassigned_severe_count"] == 1
     assert res["has_critical_bugs"] is True
+
+
+def test_bug_checker_counts():
+    from analyzer.bug_checker import check_bugs
+
+    out = check_bugs([{"id": 1, "severity": "critical", "status": "open"}, {"id": 2, "severity": "critical", "status": "closed"}])
+    assert out["open_critical"] == 1 and out["open_total"] == 1
+
+
+def test_bug_checker_empty():
+    from analyzer.bug_checker import check_bugs
+
+    assert check_bugs([])["open_total"] == 0
