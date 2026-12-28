@@ -38,3 +38,12 @@ def test_gate_analytics_api_endpoints(app_factory):
 
 def test_gate_analytics_missing_404(app_factory):
     assert app_factory("gt404", seed_data=False).test_client().get("/api/releases/9999/gate-analytics").status_code == 404
+
+
+def test_empty_portfolio_summary_zero():
+    assert summarize_portfolio_gate_analytics([]) == {"evaluated_releases": 0, "average_pressure": 0.0, "clear_releases": 0}
+
+
+def test_blocker_pressure_capped_100():
+    res = compute_blocker_pressure_index([{"severity": "critical"}] * 10)
+    assert res["pressure_index"] == 100.0 and res["pressure_band"] == "Critical"
