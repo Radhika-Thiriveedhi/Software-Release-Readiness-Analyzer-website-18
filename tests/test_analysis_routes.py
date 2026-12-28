@@ -17,3 +17,10 @@ def test_what_if_simulation_endpoint(app_factory):
     assert resp.status_code == 200
     data = resp.get_json()
     assert "simulated" in data and "baseline" in data
+
+
+def test_macro_toolbar_across_views(app_factory):
+    client = app_factory("macrovw", seed_data=True).test_client()
+    for path in ("/analysis/", "/analysis/blockers", "/analysis/recommendations", "/analysis/risk", "/bugs/", "/requirements/", "/testing/"):
+        html = client.get(path).get_data(as_text=True)
+        assert "Active Release:" in html
