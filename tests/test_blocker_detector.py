@@ -35,3 +35,10 @@ def test_detects_critical_bugs_missing_docs_failed_tests_and_blocked_deps():
 def test_detect_blockers_clean_release_empty():
     blockers = detect_blockers({}, {}, {}, {}, {}, {"failed_blockers": []})
     assert blockers == []
+
+
+def test_recommendations_clean_empty():
+    from analyzer.recommendation_engine import generate_recommendations
+
+    recs = generate_recommendations({}, {}, {}, {}, {}, {})
+    assert isinstance(recs, list)
