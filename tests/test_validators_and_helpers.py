@@ -36,3 +36,10 @@ def test_ensure_directory_creates(tmp_path):
     target = tmp_path / "a" / "b"
     ensure_directory(target)
     assert target.is_dir()
+
+
+def test_sample_csv_files_exist():
+    from pathlib import Path
+
+    samp = Path(__file__).resolve().parent.parent / "sample_data"
+    assert len(list(samp.glob("*.csv"))) >= 5
