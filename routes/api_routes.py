@@ -34,3 +34,10 @@ def api_health():
             "security": audit_runtime_config(current_app.config),
         }
     )
+
+
+@api_bp.route("/projects")
+def api_list_projects():
+    """List software projects with release rollups."""
+    projects = project_service.list_projects(get_db())
+    return jsonify({"ok": True, "count": len(projects), "projects": projects})
