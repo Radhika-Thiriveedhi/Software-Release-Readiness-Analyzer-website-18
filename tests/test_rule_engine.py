@@ -56,3 +56,19 @@ def test_evaluate_rules_mixed_pass_fail():
     assert res["failed_blockers"][0]["metric"] == "open_critical_bugs"
     assert len(res["failed_warnings"]) == 1
     assert res["failed_warnings"][0]["metric"] == "test_execution_pct"
+
+
+def test_rule_validator_guards():
+    from rules.rule_validator import validate_rule_payload
+
+    ok, _err, _cleaned = validate_rule_payload({"name": "Gate 1", "category": "bugs", "metric": "open_critical_bugs", "operator": "==", "threshold_value": 0, "weight": 20, "is_blocker": 1})
+    assert ok is True
+    bad_ok, _err2, _ = validate_rule_payload({"name": "", "category": "bugs", "metric": "invalid_metric", "operator": "INVALID_OP", "threshold_value": 0, "weight": -5, "is_blocker": 1})
+    assert bad_ok is False
+
+
+def test_evaluate_rules_empty_safe():
+    from analyzer.rule_engine import evaluate_rules
+
+    res = evaluate_rules([], {"open_critical_bugs": 0})
+    assert isinstance(res, dict) and res["failed_blockers"] == []
