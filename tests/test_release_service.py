@@ -73,3 +73,16 @@ def test_missing_release_overview_none(tmp_path):
         assert release_service.get_release_overview(conn, 9999) is None
     finally:
         conn.close()
+
+
+def test_compare_releases_delta_keys(tmp_path):
+    from analyzer.release_analyzer import compare_releases
+
+    conn = _setup_conn(tmp_path)
+    try:
+        project_service.seed_demo_if_empty(conn)
+        rels = release_service.release_model.list_releases(conn)
+        cmp_res = compare_releases(conn, rels[0]["id"], rels[1]["id"])
+        assert "release_a" in cmp_res and "release_b" in cmp_res and "score_delta" in cmp_res
+    finally:
+        conn.close()
