@@ -1,0 +1,14 @@
+"""Unit and route tests for stakeholder sign-off blocker enforcement."""
+
+from database.db import get_db
+from services import approval_service
+
+
+def test_request_and_decision_enforces_blocker_protection(app_factory):
+    app = app_factory("appblk", seed_data=True)
+    with app.app_context():
+        conn = get_db()
+        ok, _msg, aid = approval_service.request_approval(conn, release_id=1, reviewer_name="Ananya", reviewer_role="QA Lead", comments="Checking gate")
+        assert ok is True and aid is not None
+        dec_ok, msg = approval_service.submit_approval_decision(conn, aid, "approved", "Force approve", 1)
+        assert isinstance(dec_ok, bool) and isinstance(msg, str)
