@@ -33,3 +33,15 @@ def test_bug_checker_empty():
     from analyzer.bug_checker import check_bugs
 
     assert check_bugs([])["open_total"] == 0
+
+
+def test_bug_service_validation_and_fallbacks(app_factory):
+    from database.db import get_db
+    from services import bug_service
+
+    app = app_factory("bugsv", seed_data=True)
+    with app.app_context():
+        ok, _m, _bid = bug_service.add_bug(get_db(), 1, "", "No code")
+        assert ok is False
+        ok2, _m2, bid2 = bug_service.add_bug(get_db(), 1, "BUG-888", "UI glitch", severity="weird", status="weird")
+        assert ok2 is True and bid2 > 0
