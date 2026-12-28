@@ -1,3 +1,4 @@
+{% from "_macros.html" import release_action_buttons %}
 {% extends "base.html" %}
 {% block title %}{{ project.name }} — ReleaseGuard{% endblock %}
 {% block page_title %}{{ project.name }} ({{ project.code }}){% endblock %}
@@ -35,10 +36,7 @@
               <td>{{ rel.target_date|format_date }}</td>
               <td><strong class="rg-mono">{{ rel.latest_score or 0 }}%</strong></td>
               <td><span class="rg-badge {{ (rel.latest_decision or rel.status)|decision_badge }}">{{ rel.latest_decision or rel.status|upper }}</span></td>
-              <td class="text-end">
-                <a href="{{ url_for('releases.release_details', release_id=rel.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
-                <a href="{{ url_for('analysis.readiness_analysis', release_id=rel.id) }}" class="btn btn-sm btn-outline-secondary">Analyze</a>
-              </td>
+              {{ release_action_buttons(rel.id) }}
             </tr>
             {% else %}
             <tr><td colspan="6" class="text-center py-4 text-muted">No releases yet for this project.</td></tr>
