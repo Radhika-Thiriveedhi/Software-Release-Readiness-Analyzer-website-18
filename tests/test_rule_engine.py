@@ -72,3 +72,17 @@ def test_evaluate_rules_empty_safe():
 
     res = evaluate_rules([], {"open_critical_bugs": 0})
     assert isinstance(res, dict) and res["failed_blockers"] == []
+
+
+def test_rule_evaluator_all_operators():
+    from rules.rule_evaluator import evaluate_rule
+
+    def _run(op, actual, target):
+        return evaluate_rule({"name": "Check", "metric": "open_high_bugs", "operator": op, "threshold_value": target, "weight": 10, "is_blocker": 0}, {"open_high_bugs": actual})["passed"]
+
+    assert _run(">=", 10, 10) is True
+    assert _run(">", 9, 8) is True
+    assert _run("==", 0, 0) is True
+    assert _run("!=", 1, 0) is True
+    assert _run("<=", 5, 5) is True
+    assert _run("<", 2, 3) is True
