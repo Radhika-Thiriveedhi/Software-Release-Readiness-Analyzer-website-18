@@ -25,3 +25,16 @@ def test_domain_bottleneck_ranking():
 def test_summarize_release_gate_empty():
     out = summarize_release_gate_analytics({"id": 9, "version": "1.0.0"}, {})
     assert out["release_id"] == 9 and out["weakest_domain"] == "none"
+
+
+def test_gate_analytics_api_endpoints(app_factory):
+    client = app_factory("gtapi", seed_data=True).test_client()
+    port = client.get("/api/analytics/gates").get_json()
+    assert port["ok"] is True and port["analytics"]["evaluated_releases"] >= 2
+    rid = client.get("/api/releases").get_json()["releases"][0]["id"]
+    single = client.get(f"/api/releases/{rid}/gate-analytics").get_json()
+    assert single["ok"] is True and single["analytics"]["release_id"] == rid
+
+
+def test_gate_analytics_missing_404(app_factory):
+    assert app_factory("gt404", seed_data=False).test_client().get("/api/releases/9999/gate-analytics").status_code == 404
