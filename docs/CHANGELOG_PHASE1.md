@@ -7,3 +7,5 @@
 ## Diagnostics & Tests
 
 - Added `analyzer/diagnostics.py`, `analyzer/gate_auditor.py`, and `services/export_verifier.py`.
+
+55 PR Baseline Ready.
