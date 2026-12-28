@@ -14,3 +14,14 @@ def test_generate_pdf_report_route(app_factory):
     client = app_factory("gpdf", seed_data=True).test_client()
     with client.post("/reports/1/generate-pdf", data={"download_now": "1"}) as pdf:
         assert pdf.status_code == 200 and pdf.data.startswith(b"%PDF-")
+
+
+def test_create_rule_route(app_factory):
+    client = app_factory("rulcrt", seed_data=True).test_client()
+    assert client.get("/rules/create").status_code == 200
+    resp = client.post("/rules/create", data={"name": "Max High Bugs", "category": "bugs", "metric": "open_high_bugs", "operator": "<=", "threshold_value": "2", "weight": "10"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"Max High Bugs" in resp.data
+
+
+def test_missing_rule_edit_redirects(app_factory):
+    assert app_factory("rulmis", seed_data=False).test_client().get("/rules/9999/edit", follow_redirects=True).status_code == 200
