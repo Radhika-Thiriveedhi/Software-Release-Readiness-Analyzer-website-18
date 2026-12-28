@@ -575,3 +575,10 @@ a:hover {
     max-width: 100%;
   }
 }
+
+.rg-nav-item:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+  outline: 2px solid #b94a24;
+  outline-offset: 2px;
+}
