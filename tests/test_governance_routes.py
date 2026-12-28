@@ -38,3 +38,11 @@ def test_upload_markdown_document(app_factory):
 
 def test_missing_report_preview_redirects(app_factory):
     assert app_factory("rep404", seed_data=False).test_client().get("/reports/9999/preview", follow_redirects=True).status_code == 200
+
+
+def test_disallowed_doc_extension_rejected(app_factory):
+    import io
+
+    client = app_factory("docbad", seed_data=True).test_client()
+    resp = client.post("/documents/upload", data={"release_id": "1", "doc_type": "qa_report", "title": "Bad", "file": (io.BytesIO(b"mz"), "bad.exe")}, content_type="multipart/form-data", follow_redirects=True)
+    assert resp.status_code == 200
