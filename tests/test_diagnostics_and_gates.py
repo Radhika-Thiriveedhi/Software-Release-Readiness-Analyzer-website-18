@@ -21,3 +21,13 @@ def test_gate_audit_and_ranking():
 
 def test_empty_blocker_categories():
     assert summarize_blocker_categories([]) == {}
+
+
+def test_rank_multi_status_order():
+    items = [
+        {"version": "1.1", "latest_decision": "READY", "latest_score": 95},
+        {"version": "2.0", "latest_decision": "BLOCKED", "latest_score": 70},
+        {"version": "2.1", "latest_decision": "BLOCKED", "latest_score": 45},
+    ]
+    ranked = rank_blocked_releases(items)
+    assert [r["version"] for r in ranked] == ["2.1", "2.0", "1.1"]
