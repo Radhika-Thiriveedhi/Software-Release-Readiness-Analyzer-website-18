@@ -41,3 +41,13 @@ def test_completion_checker_empty():
     from analyzer.test_completion_checker import check_test_completion
 
     assert check_test_completion([])["total"] == 0
+
+
+def test_add_test_case_invalid_code(app_factory):
+    from database.db import get_db
+    from services import test_service
+
+    app = app_factory("tcsv", seed_data=True)
+    with app.app_context():
+        ok, _m = test_service.add_test_case(get_db(), 1, "", "Missing test code")
+        assert ok is False
