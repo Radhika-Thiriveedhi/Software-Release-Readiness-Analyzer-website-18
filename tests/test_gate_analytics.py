@@ -34,3 +34,7 @@ def test_gate_analytics_api_endpoints(app_factory):
     rid = client.get("/api/releases").get_json()["releases"][0]["id"]
     single = client.get(f"/api/releases/{rid}/gate-analytics").get_json()
     assert single["ok"] is True and single["analytics"]["release_id"] == rid
+
+
+def test_gate_analytics_missing_404(app_factory):
+    assert app_factory("gt404", seed_data=False).test_client().get("/api/releases/9999/gate-analytics").status_code == 404
