@@ -54,3 +54,17 @@ def test_ready_decision_when_all_rules_pass():
     )
     assert res["readiness_score"] == 100.0
     assert res["decision"] == "READY"
+
+
+def test_readiness_bounds_check():
+    from analyzer.readiness_calculator import calculate_readiness
+
+    res = calculate_readiness({"results": [{"passed": True, "operator": ">=", "actual_value": 100.0, "threshold_value": 90.0, "weight": 20.0, "unit": "%"}], "failed_warnings": []}, [], {}, {}, {}, {}, {})
+    assert res["decision"] == "READY" and res["readiness_score"] >= 85.0
+
+
+def test_blocker_forces_blocked():
+    from analyzer.readiness_calculator import calculate_readiness
+
+    res = calculate_readiness({"results": [{"passed": True, "operator": ">=", "actual_value": 100.0, "threshold_value": 90.0, "weight": 20.0, "unit": "%"}], "failed_warnings": []}, [{"key": "b1"}], {}, {}, {}, {}, {})
+    assert res["decision"] == "BLOCKED"
