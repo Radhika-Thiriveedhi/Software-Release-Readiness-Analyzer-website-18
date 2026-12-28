@@ -43,3 +43,13 @@ def test_simulation_missing_release_404(app_factory):
 
 def test_analysis_details_empty_safe(app_factory):
     assert app_factory("detemp", seed_data=False).test_client().get("/analysis/details").status_code == 200
+
+
+def test_analysis_views_empty_db_200(app_factory):
+    c = app_factory("an0", seed_data=False).test_client()
+    for p in ("/analysis/", "/analysis/blockers", "/analysis/recommendations", "/analysis/risk"):
+        assert c.get(p).status_code == 200
+
+
+def test_run_analysis_missing_release_safe(app_factory):
+    assert app_factory("run0", seed_data=False).test_client().post("/analysis/9999/run", follow_redirects=True).status_code == 200
