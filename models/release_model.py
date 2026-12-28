@@ -330,29 +330,15 @@ def list_analysis_history(
     conn: sqlite3.Connection, release_id: Optional[int] = None, limit: int = 30
 ) -> List[Dict[str, Any]]:
     """Return analysis history snapshots chronologically or across all releases."""
-    if release_id is not None:
-        rows = conn.execute(
-            """
-            SELECT ah.*, r.version, r.title AS release_title, p.name AS project_name, p.code AS project_code
-            FROM analysis_history ah
-            JOIN releases r ON r.id = ah.release_id
-            JOIN projects p ON p.id = r.project_id
-            WHERE ah.release_id = ?
-            ORDER BY ah.recorded_at DESC, ah.id DESC
-            LIMIT ?
-            """,
-            (release_id, limit),
-        ).fetchall()
-    else:
-        rows = conn.execute(
-            """
-            SELECT ah.*, r.version, r.title AS release_title, p.name AS project_name, p.code AS project_code
-            FROM analysis_history ah
-            JOIN releases r ON r.id = ah.release_id
-            JOIN projects p ON p.id = r.project_id
-            ORDER BY ah.recorded_at DESC, ah.id DESC
-            LIMIT ?
-            """,
-            (limit,),
-        ).fetchall()
-    return [dict(row) for row in rows]
+    where = "WHERE ah.release_id = ?" if release_id is not None else ""
+    params = (release_id, limit) if release_id is not None else (limit,)
+    query = f"""
+        SELECT ah.*, r.version, r.title AS release_title, p.name AS project_name, p.code AS project_code
+        FROM analysis_history ah
+        JOIN releases r ON r.id = ah.release_id
+        JOIN projects p ON p.id = r.project_id
+        {where}
+        ORDER BY ah.recorded_at DESC, ah.id DESC
+        LIMIT ?
+    """
+    return [dict(row) for row in conn.execute(query, params).fetchall()]
