@@ -25,3 +25,15 @@ def test_bulk_import_bugs_csv_service(app_factory):
         csv_bytes = io.BytesIO(b"bug_code,title,severity,priority,status,req_code\nBUG-801,Import test,high,p1,open,REQ-01\n")
         count, errs = bug_service.import_bugs_from_file(get_db(), 1, csv_bytes, "bugs.csv")
         assert count == 1 and errs == []
+
+
+def test_bulk_import_tests_csv_validation(app_factory):
+    import io
+    from database.db import get_db
+    from services import test_service
+
+    app = app_factory("imptc", seed_data=True)
+    with app.app_context():
+        csv_bytes = io.BytesIO(b"test_code,title,status\nTC-801,Login check,passed\n,Missing code,failed\n")
+        count, errs = test_service.import_tests_from_file(get_db(), 1, csv_bytes, "tests.csv")
+        assert count == 1 and len(errs) == 1
