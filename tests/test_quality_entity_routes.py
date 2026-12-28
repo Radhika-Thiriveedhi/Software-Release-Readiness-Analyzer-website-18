@@ -54,3 +54,14 @@ def test_bug_detail_or_missing_safe(app_factory):
     client = app_factory("bugdt", seed_data=True).test_client()
     assert client.get("/bugs/1").status_code == 200
     assert client.get("/bugs/9999", follow_redirects=True).status_code == 200
+
+
+def test_bug_import_missing_cols_raises(app_factory):
+    import io, pytest
+    from database.db import get_db
+    from services import bug_service
+
+    app = app_factory("badcolb", seed_data=True)
+    with app.app_context():
+        with pytest.raises(ValueError):
+            bug_service.import_bugs_from_file(get_db(), 1, io.BytesIO(b"wrong,col\n1,2\n"), "bad.csv")
