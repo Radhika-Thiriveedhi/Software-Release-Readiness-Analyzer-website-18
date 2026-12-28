@@ -30,3 +30,15 @@ def test_detects_critical_bugs_missing_docs_failed_tests_and_blocked_deps():
     categories = {b["category"] for b in blockers}
     assert len(blockers) == 5
     assert {"bugs", "testing", "documentation", "requirements", "dependencies"} == categories
+
+
+def test_detect_blockers_clean_release_empty():
+    blockers = detect_blockers({}, {}, {}, {}, {}, {"failed_blockers": []})
+    assert blockers == []
+
+
+def test_recommendations_clean_empty():
+    from analyzer.recommendation_engine import generate_recommendations
+
+    recs = generate_recommendations({}, {}, {}, {}, {}, {})
+    assert isinstance(recs, list)
