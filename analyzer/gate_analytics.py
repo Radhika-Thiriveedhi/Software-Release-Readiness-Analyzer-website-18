@@ -30,3 +30,19 @@ def rank_domain_bottlenecks(domain_scores: dict[str, Any]) -> list[dict[str, Any
         for dom, val in (domain_scores or {}).items()
     ]
     return sorted(rows, key=lambda r: (r["score"], r["domain"]))
+
+
+def summarize_release_gate_analytics(release: dict[str, Any], report: dict[str, Any]) -> dict[str, Any]:
+    """Assemble blocker pressure, weakest domains, and readiness posture for one release."""
+    pressure = compute_blocker_pressure_index(report.get("blockers", []))
+    bottlenecks = rank_domain_bottlenecks(report.get("domain_scores", {}))
+    weakest = bottlenecks[0]["domain"] if bottlenecks else "none"
+    return {
+        "release_id": release.get("id"),
+        "version": release.get("version", ""),
+        "decision": report.get("decision", "BLOCKED"),
+        "readiness_score": float(report.get("readiness_score", 0.0)),
+        "pressure": pressure,
+        "weakest_domain": weakest,
+        "domain_bottlenecks": bottlenecks,
+    }
