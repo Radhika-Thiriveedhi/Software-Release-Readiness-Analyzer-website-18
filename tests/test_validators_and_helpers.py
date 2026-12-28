@@ -28,3 +28,11 @@ def test_allowed_extension_checks():
     assert allowed_file("audit.pdf", {"pdf", "md"}) is True
     assert allowed_file("malware.exe", {"pdf", "md"}) is False
     assert allowed_file("noext", {"pdf", "md"}) is False
+
+
+def test_ensure_directory_creates(tmp_path):
+    from utils.file_handler import ensure_directory
+
+    target = tmp_path / "a" / "b"
+    ensure_directory(target)
+    assert target.is_dir()
