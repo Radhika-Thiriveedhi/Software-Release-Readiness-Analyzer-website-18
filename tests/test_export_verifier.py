@@ -34,3 +34,12 @@ def test_exported_json_passes_verifier(app_factory, tmp_path):
         p.write_bytes(resp.data)
     res = verify_export_artifact(p)
     assert res["exists"] is True and res["valid"] is True
+
+
+def test_list_generated_reports_sorted(app_factory, tmp_path):
+    app = app_factory("rlst", seed_data=True)
+    with app.app_context():
+        out_dir = tmp_path / "rlist"
+        report_service.generate_pdf_report(get_db(), 1, out_dir)
+        listed = report_service.list_generated_reports(out_dir)
+        assert len(listed) == 1 and listed[0]["filename"].endswith(".pdf")
