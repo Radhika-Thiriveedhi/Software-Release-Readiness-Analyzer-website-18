@@ -10,3 +10,10 @@ def test_end_to_end_project_release_and_readiness(app_factory):
     assert client.post(f"/analysis/{rid}/run", data={"notes": "Initial gate run"}, follow_redirects=True).status_code == 200
     readiness = client.get(f"/api/releases/{rid}/readiness").get_json()
     assert readiness["ok"] is True and readiness["version"] == "1.0.0"
+
+
+def test_sample_data_download_and_traversal_block(app_factory):
+    client = app_factory("samp", seed_data=False).test_client()
+    with client.get("/sample-data/sample_bugs.csv") as ok_dl:
+        assert ok_dl.status_code == 200 and b"bug_code" in ok_dl.data
+    assert client.get("/sample-data/../../config.py").status_code == 404
