@@ -43,3 +43,8 @@ def test_add_forms_render_cleanly(app_factory):
     client = app_factory("addf", seed_data=True).test_client()
     for path in ("/bugs/add", "/requirements/add", "/testing/add"):
         assert client.get(path).status_code == 200
+
+
+def test_testing_summary_route_renders(app_factory):
+    client = app_factory("tcsum", seed_data=True).test_client()
+    assert client.get("/testing/summary?release_id=1").status_code == 200
