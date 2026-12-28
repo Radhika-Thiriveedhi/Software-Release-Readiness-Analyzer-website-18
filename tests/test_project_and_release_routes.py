@@ -17,3 +17,9 @@ def test_release_views_and_compare(app_factory):
     for path in ("/releases/", f"/releases/{rid}", f"/releases/{rid}/overview", "/releases/compare"):
         assert client.get(path).status_code == 200
     assert client.get("/releases/9999", follow_redirects=True).status_code == 200
+
+
+def test_project_invalid_code_rejected(app_factory):
+    client = app_factory("prjbad", seed_data=False).test_client()
+    resp = client.post("/projects/create", data={"code": "", "name": "Valid"}, follow_redirects=True)
+    assert resp.status_code == 200 and client.get("/api/projects").get_json()["count"] == 0
