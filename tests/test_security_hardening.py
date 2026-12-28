@@ -41,3 +41,10 @@ def test_coop_header_and_csrf_403(app_factory):
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     blocked = client.post("/projects/create", data={"code": "P-1", "name": "Blocked"})
     assert blocked.status_code == 403
+
+
+def test_csv_formula_escaping_and_strong_secret():
+    for bad in ("=SUM(A1:A2)", "+1+1", "-2+3", "@cmd"):
+        assert sanitize_csv_cell(bad).startswith("'")
+    assert sanitize_csv_cell("REQ-01") == "REQ-01"
+    assert audit_runtime_config({"SECRET_KEY": "r" * 32, "WTF_CSRF_ENABLED": True, "SESSION_COOKIE_HTTPONLY": True, "MAX_CONTENT_LENGTH": 16777216})["weak_secret_warning"] is False
