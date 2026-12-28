@@ -31,3 +31,13 @@ def test_runtime_config_audit_and_path_containment(app_factory, tmp_path):
     assert rep["csrf_enabled"] is True and rep["httponly_cookie"] is True and rep["weak_secret_warning"] is True
     assert is_safe_path(tmp_path, tmp_path / "subdir" / "file.pdf") is True
     assert is_safe_path(tmp_path, tmp_path.parent / "outside.pdf") is False
+
+
+def test_coop_header_and_csrf_403(app_factory):
+    client = app_factory("csrf", csrf_enabled=True, seed_data=False).test_client()
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    blocked = client.post("/projects/create", data={"code": "P-1", "name": "Blocked"})
+    assert blocked.status_code == 403
