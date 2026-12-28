@@ -55,3 +55,12 @@ def summarize_portfolio_gate_analytics(items: list[dict[str, Any]]) -> dict[str,
     avg_p = round(sum(i["pressure"]["pressure_index"] for i in items) / len(items), 1)
     clear_cnt = sum(1 for i in items if i["pressure"]["blocker_count"] == 0)
     return {"evaluated_releases": len(items), "average_pressure": avg_p, "clear_releases": clear_cnt}
+
+
+def format_bottleneck_headline(bottlenecks: list[dict[str, Any]]) -> str:
+    """Format human-readable bottleneck headline highlighting domains below 85%."""
+    weak = [b for b in bottlenecks if float(b.get("score", 100.0)) < 85.0]
+    if not weak:
+        return "All release domains meet >= 85% readiness threshold."
+    top = ", ".join(f"{b['domain']} ({b['score']}%)" for b in weak[:3])
+    return f"Domains below threshold: {top}"
