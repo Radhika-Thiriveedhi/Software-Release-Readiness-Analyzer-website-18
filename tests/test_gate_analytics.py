@@ -66,3 +66,8 @@ def test_portfolio_mixed_clear_count():
         {"pressure": {"blocker_count": 2, "pressure_index": 45.0}},
     ])
     assert out["evaluated_releases"] == 2 and out["clear_releases"] == 1 and out["average_pressure"] == 22.5
+
+
+def test_unknown_blocker_severity_default():
+    res = compute_blocker_pressure_index([{"severity": "unknown"}])
+    assert res["pressure_index"] == 6.0
