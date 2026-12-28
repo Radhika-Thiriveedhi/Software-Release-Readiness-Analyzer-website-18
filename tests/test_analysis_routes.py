@@ -39,3 +39,7 @@ def test_compute_change_impact_seeded(app_factory):
 def test_simulation_missing_release_404(app_factory):
     resp = app_factory("sim404", seed_data=False).test_client().post("/analysis/9999/simulate", json={"resolve_critical_bugs": True})
     assert resp.status_code == 404
+
+
+def test_analysis_details_empty_safe(app_factory):
+    assert app_factory("detemp", seed_data=False).test_client().get("/analysis/details").status_code == 200

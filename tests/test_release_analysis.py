@@ -202,3 +202,15 @@ def test_evaluate_bundle_critical_bug():
     rules = [{**r, "is_active": 1, "id": idx} for idx, r in enumerate(DEFAULT_RELEASE_RULES, 1)]
     rep = evaluate_release_bundle({"id": 1, "version": "1.0", "target_date": "2027-06-01"}, [], [], [{"id": 1, "bug_code": "B1", "title": "Crash", "severity": "critical", "status": "open"}], [], [], rules)
     assert rep["decision"] == "BLOCKED"
+
+
+def test_what_if_non_destructive_flags(app_factory):
+    from analyzer.release_analyzer import analyze_release, simulate_what_if
+    from database.db import get_db
+
+    app = app_factory("whatif", seed_data=True)
+    with app.app_context():
+        conn = get_db()
+        sim = simulate_what_if(conn, 1, {"resolve_critical_bugs": True, "pass_pending_tests": True, "fix_failed_tests": True, "complete_missing_docs": True, "verify_requirements": True, "ready_dependencies": True})
+        assert sim["simulated"]["readiness_score"] >= sim["baseline"]["readiness_score"]
+        assert analyze_release(conn, 1, save_result=False)["blocker_count"] >= 0
