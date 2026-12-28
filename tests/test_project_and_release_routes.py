@@ -28,3 +28,15 @@ def test_project_invalid_code_rejected(app_factory):
 def test_edit_missing_project_safe(app_factory):
     resp = app_factory("prjmis", seed_data=False).test_client().post("/projects/9999/edit", data={"name": "Nope"}, follow_redirects=True)
     assert resp.status_code == 200
+
+
+def test_session_switches_active_release(app_factory):
+    client = app_factory("sess", seed_data=True).test_client()
+    rids = [r["id"] for r in client.get("/api/releases").get_json()["releases"]]
+    assert len(rids) >= 2
+    assert client.get(f"/analysis/?release_id={rids[-1]}").status_code == 200
+
+
+def test_missing_release_overview_redirects(app_factory):
+    resp = app_factory("relov404", seed_data=False).test_client().get("/releases/9999/overview", follow_redirects=True)
+    assert resp.status_code == 200 and b"not found" in resp.data
