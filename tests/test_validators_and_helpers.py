@@ -52,3 +52,9 @@ def test_status_and_severity_badges():
     assert severity_badge_class("low")
     assert status_badge_class("passed")
     assert status_badge_class("failed")
+
+
+def test_format_bytes_edge_units():
+    assert format_bytes(None) == "0 B"
+    assert format_bytes(500) == "500 B"
+    assert "MB" in format_bytes(3 * 1024 * 1024)
