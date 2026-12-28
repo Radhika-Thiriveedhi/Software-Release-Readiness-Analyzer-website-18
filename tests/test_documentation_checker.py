@@ -26,3 +26,10 @@ def test_doc_checker_missing_flagged():
 
     out = check_documentation([{"id": 1, "is_required": 1, "status": "missing", "doc_type": "qa_report"}])
     assert out["missing_required_count"] == 1
+
+
+def test_doc_checker_approved_clean():
+    from analyzer.documentation_checker import check_documentation
+
+    out = check_documentation([{"id": 1, "is_required": 1, "status": "approved", "doc_type": "qa_report"}])
+    assert out["missing_required_count"] == 0
