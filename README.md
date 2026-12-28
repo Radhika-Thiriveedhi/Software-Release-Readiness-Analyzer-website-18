@@ -73,3 +73,8 @@ All unit, integration, rule-engine, blocker, simulation, PDF report, and HTTP ro
 - [Architecture Overview](docs/ARCHITECTURE.md) | [Security Posture](docs/SECURITY.md)
 - [REST API Reference](docs/API_REFERENCE.md) | [Testing Guide](docs/TESTING_GUIDE.md)
 - [Gate Scoring](docs/GATE_SCORING.md) | [Gate Pipeline](docs/GATE_PIPELINE.md)
+
+```bash
+python scripts/check_quality.py
+python scripts/verify_platform.py
+```
