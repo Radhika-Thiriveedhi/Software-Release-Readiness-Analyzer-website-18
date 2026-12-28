@@ -46,3 +46,12 @@ def summarize_release_gate_analytics(release: dict[str, Any], report: dict[str, 
         "weakest_domain": weakest,
         "domain_bottlenecks": bottlenecks,
     }
+
+
+def summarize_portfolio_gate_analytics(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize average blocker pressure and clear vs constrained releases."""
+    if not items:
+        return {"evaluated_releases": 0, "average_pressure": 0.0, "clear_releases": 0}
+    avg_p = round(sum(i["pressure"]["pressure_index"] for i in items) / len(items), 1)
+    clear_cnt = sum(1 for i in items if i["pressure"]["blocker_count"] == 0)
+    return {"evaluated_releases": len(items), "average_pressure": avg_p, "clear_releases": clear_cnt}
