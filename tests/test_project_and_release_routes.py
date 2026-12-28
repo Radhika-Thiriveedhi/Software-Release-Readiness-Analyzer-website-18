@@ -47,3 +47,10 @@ def test_release_compare_two_seeded(app_factory):
     rids = [r["id"] for r in client.get("/api/releases").get_json()["releases"]]
     resp = client.get(f"/releases/compare?base_id={rids[0]}&target_id={rids[1]}")
     assert resp.status_code == 200
+
+
+def test_create_release_route_post(app_factory):
+    client = app_factory("relcrt", seed_data=True).test_client()
+    assert client.get("/releases/create").status_code == 200
+    resp = client.post("/releases/create", data={"project_id": "1", "version": "9.0.0", "title": "Major Nine", "target_date": "2027-08-01", "release_type": "major"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"9.0.0" in resp.data
