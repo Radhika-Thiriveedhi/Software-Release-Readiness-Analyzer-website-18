@@ -37,3 +37,9 @@ def test_bulk_import_tests_csv_validation(app_factory):
         csv_bytes = io.BytesIO(b"test_code,title,status\nTC-801,Login check,passed\n,Missing code,failed\n")
         count, errs = test_service.import_tests_from_file(get_db(), 1, csv_bytes, "tests.csv")
         assert count == 1 and len(errs) == 1
+
+
+def test_add_forms_render_cleanly(app_factory):
+    client = app_factory("addf", seed_data=True).test_client()
+    for path in ("/bugs/add", "/requirements/add", "/testing/add"):
+        assert client.get(path).status_code == 200
