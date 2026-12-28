@@ -48,3 +48,9 @@ def test_add_forms_render_cleanly(app_factory):
 def test_testing_summary_route_renders(app_factory):
     client = app_factory("tcsum", seed_data=True).test_client()
     assert client.get("/testing/summary?release_id=1").status_code == 200
+
+
+def test_bug_detail_or_missing_safe(app_factory):
+    client = app_factory("bugdt", seed_data=True).test_client()
+    assert client.get("/bugs/1").status_code == 200
+    assert client.get("/bugs/9999", follow_redirects=True).status_code == 200
