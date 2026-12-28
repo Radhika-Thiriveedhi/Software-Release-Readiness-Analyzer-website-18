@@ -98,3 +98,7 @@
   line-height: 1.18;
   margin-bottom: 0.6rem;
 }
+
+.rg-chart-panel-slot {
+  min-height: 200px;
+}
