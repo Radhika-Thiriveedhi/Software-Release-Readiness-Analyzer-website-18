@@ -68,3 +68,7 @@ def test_security_headers_on_404(app_factory):
     assert resp.status_code == 404
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_redirect_rejects_protocol_relative():
+    assert is_safe_redirect_url("//attacker.example/login") is False
