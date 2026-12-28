@@ -11,3 +11,12 @@ def test_validators_and_normalization():
     assert validate_code("")[0] is False
     assert validate_non_empty("Release Ready", "Title")[0] is True
     assert validate_non_empty("", "Title")[0] is False
+
+
+def test_formatting_and_badges():
+    assert format_bytes(1536) == "1.5 KB"
+    assert decision_badge_class("READY") != decision_badge_class("BLOCKED")
+    assert risk_badge_class("CRITICAL")
+    assert format_date("2026-12-28")
+    assert format_timestamp("")
+    assert isinstance(relative_due_label("2027-01-15"), str)
