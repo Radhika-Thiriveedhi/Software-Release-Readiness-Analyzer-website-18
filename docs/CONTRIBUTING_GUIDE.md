@@ -7,3 +7,5 @@
 
 - Zero 6-line duplicate blocks across code or Jinja templates
 - Zero `.innerHTML` or dynamic `eval()` calls in static JS
+
+See [Gate Analytics](GATE_ANALYTICS.md) for blocker pressure weight formulas.
