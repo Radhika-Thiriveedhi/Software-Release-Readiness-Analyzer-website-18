@@ -8,3 +8,10 @@ def test_quality_auditor_zero_issues():
     assert rep["issues"] == []
     assert rep["code_dupes"] == 0
     assert rep["html_dupes"] == 0
+
+
+def test_verify_platform_smoke_succeeds():
+    from scripts.verify_platform import run_smoke_verification
+
+    out = run_smoke_verification()
+    assert out["ok"] is True and out["release_count"] >= 1
