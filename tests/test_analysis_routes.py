@@ -24,3 +24,18 @@ def test_macro_toolbar_across_views(app_factory):
     for path in ("/analysis/", "/analysis/blockers", "/analysis/recommendations", "/analysis/risk", "/bugs/", "/requirements/", "/testing/"):
         html = client.get(path).get_data(as_text=True)
         assert "Active Release:" in html
+
+
+def test_compute_change_impact_seeded(app_factory):
+    from analyzer.release_analyzer import compute_change_impact
+    from database.db import get_db
+
+    app = app_factory("imp", seed_data=True)
+    with app.app_context():
+        impact = compute_change_impact(get_db(), 1)
+        assert isinstance(impact, dict) and "impacted_items" in impact and "total_affected_tests" in impact
+
+
+def test_simulation_missing_release_404(app_factory):
+    resp = app_factory("sim404", seed_data=False).test_client().post("/analysis/9999/simulate", json={"resolve_critical_bugs": True})
+    assert resp.status_code == 404
