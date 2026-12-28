@@ -1,0 +1,28 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.venv/
+venv/
+env/
+
+# Runtime uploads, reports, and database
+uploads/*
+!uploads/.gitkeep
+generated_reports/*
+!generated_reports/.gitkeep
+instance/*.db
+instance/*.sqlite*
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

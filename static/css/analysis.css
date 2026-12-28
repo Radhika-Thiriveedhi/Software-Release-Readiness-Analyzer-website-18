@@ -1,0 +1,89 @@
+/* Readiness score dial, What-If simulator, blockers, and risk analysis */
+
+.rg-score-panel {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.rg-score-dial {
+  width: 138px;
+  height: 138px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 9px solid var(--rg-surface-inset);
+  background: var(--rg-surface-muted);
+  flex-shrink: 0;
+}
+
+.rg-score-dial.decision-ready {
+  border-color: var(--rg-pine);
+  background: var(--rg-pine-soft);
+}
+
+.rg-score-dial.decision-at_risk {
+  border-color: var(--rg-amber);
+  background: var(--rg-amber-soft);
+}
+
+.rg-score-dial.decision-blocked {
+  border-color: var(--rg-crimson);
+  background: var(--rg-crimson-soft);
+}
+
+.rg-score-number {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 2.15rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rg-ink);
+}
+
+.rg-score-caption {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rg-ink-muted);
+  margin-top: 0.25rem;
+}
+
+.rg-blocker-item {
+  border: 1px solid var(--rg-crimson-border);
+  background-color: var(--rg-crimson-soft);
+  border-left: 4px solid var(--rg-crimson);
+  border-radius: var(--rg-radius-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.rg-rec-item {
+  border: 1px solid var(--rg-border);
+  background-color: var(--rg-surface-muted);
+  border-left: 4px solid var(--rg-copper);
+  border-radius: var(--rg-radius-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.rg-sim-box {
+  background: var(--rg-surface-muted);
+  border: 1px dashed var(--rg-border-strong);
+  border-radius: var(--rg-radius);
+  padding: 1.15rem;
+}
+
+.rg-sim-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.65rem;
+  background: var(--rg-surface);
+  border: 1px solid var(--rg-border);
+  border-radius: var(--rg-radius-sm);
+  margin-bottom: 0.5rem;
+}

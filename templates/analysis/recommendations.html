@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Recommendations — ReleaseGuard{% endblock %}
+{% block page_title %}Automated Remediation Recommendations{% endblock %}
+{% block page_subtitle %}Prioritized next actions required to turn this release candidate READY{% endblock %}
+
+{% block content %}
+<div class="rg-card mb-3">
+  <div class="rg-card-body py-2">
+    <form method="get" class="d-flex align-items-center gap-2" style="max-width: 480px;">
+      <label class="small fw-bold text-nowrap">Active Release:</label>
+      <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
+        {% for r in releases %}
+        <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+{% if active_release and analysis %}
+<div class="rg-card">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Action Plan — {{ active_release.project_code }} {{ active_release.version }}</h2>
+    <span class="rg-badge {{ analysis.decision|decision_badge }}">{{ analysis.decision }} ({{ analysis.readiness_score }}%)</span>
+  </div>
+  <div class="rg-card-body">
+    {% for rec in analysis.recommendations %}
+    <div class="rg-rec-item">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <div>
+          <span class="rg-badge rg-badge-terracotta me-1">{{ rec.priority }}</span>
+          <span class="rg-badge rg-badge-neutral">{{ rec.category }}</span>
+        </div>
+        <span class="small text-muted">Suggested Owner: <strong>{{ rec.owner }}</strong></span>
+      </div>
+      <div class="fw-bold">{{ rec.action }}</div>
+      <div class="small text-muted">{{ rec.impact }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Readiness Details — ReleaseGuard{% endblock %}
+{% block page_title %}Detailed Gate Findings{% endblock %}
+{% block page_subtitle %}Granular domain telemetry, metrics snapshot, and recommended remediation{% endblock %}
+
+{% block content %}
+{% if active_release and analysis %}
+<div class="rg-card mb-4">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">{{ active_release.project_code }} {{ active_release.version }} — Findings Snapshot</h2>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('analysis.readiness_analysis', release_id=active_release.id) }}" class="btn btn-sm btn-outline-secondary">Back to Analyzer</a>
+      <form method="post" action="{{ url_for('reports.generate_pdf', release_id=active_release.id) }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-primary">Download PDF Report</button>
+      </form>
+    </div>
+  </div>
+  <div class="rg-card-body">
+    <div class="row g-3">
+      <div class="col-md-3"><div class="p-3 border rounded"><strong>Readiness Score:</strong><div class="fs-3 rg-serif fw-bold">{{ analysis.readiness_score }}%</div><span class="rg-badge {{ analysis.decision|decision_badge }}">{{ analysis.decision }}</span></div></div>
+      <div class="col-md-3"><div class="p-3 border rounded"><strong>Requirements:</strong><div class="fs-4 rg-mono fw-bold">{{ analysis.requirements_summary.mandatory_verified }}/{{ analysis.requirements_summary.mandatory_total }}</div><div class="small text-muted">{{ analysis.requirements_summary.mandatory_completion_rate }}% mandatory verified</div></div></div>
+      <div class="col-md-3"><div class="p-3 border rounded"><strong>Tests Passed:</strong><div class="fs-4 rg-mono fw-bold">{{ analysis.tests_summary.passed }}/{{ analysis.tests_summary.active_total }}</div><div class="small text-muted">{{ analysis.tests_summary.execution_rate }}% executed</div></div></div>
+      <div class="col-md-3"><div class="p-3 border rounded"><strong>Docs Ready:</strong><div class="fs-4 rg-mono fw-bold">{{ analysis.docs_summary.present_required_count }}/{{ analysis.docs_summary.required_total }}</div><div class="small text-muted">{{ analysis.docs_summary.missing_required_count }} missing</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="rg-card h-100">
+      <div class="rg-card-header"><h2 class="rg-card-title">Detected Blockers ({{ analysis.blocker_count }})</h2></div>
+      <div class="rg-card-body">
+        {% for b in analysis.blockers %}
+        <div class="rg-blocker-item">
+          <div class="fw-bold">{{ b.title }}</div>
+          <div class="small">{{ b.detail }}</div>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Zero blockers detected for this release.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="rg-card h-100">
+      <div class="rg-card-header"><h2 class="rg-card-title">Actionable Recommendations</h2></div>
+      <div class="rg-card-body">
+        {% for rec in analysis.recommendations %}
+        <div class="rg-rec-item">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="rg-badge rg-badge-terracotta">{{ rec.priority }} &middot; {{ rec.category }}</span>
+            <span class="small text-muted">{{ rec.owner }}</span>
+          </div>
+          <div class="fw-semibold small">{{ rec.action }}</div>
+          <div class="small text-muted">{{ rec.impact }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="rg-card p-4 text-center text-muted">No release available for detailed inspection.</div>
+{% endif %}
+{% endblock %}

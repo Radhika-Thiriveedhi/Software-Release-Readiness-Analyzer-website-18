@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Requirements & Impact — ReleaseGuard{% endblock %}
+{% block page_title %}Requirements &amp; Change Impact Analysis{% endblock %}
+{% block page_subtitle %}Verify mandatory scope items and trace requirement modifications to affected tests{% endblock %}
+
+{% block topbar_actions %}
+{% if active_release %}
+<a href="{{ url_for('requirements.add_requirement', release_id=active_release.id) }}" class="btn btn-sm btn-primary">+ Add Requirement</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="rg-card mb-3">
+  <div class="rg-card-body py-2">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <form method="get" class="d-flex align-items-center gap-2">
+          <label class="small fw-bold text-nowrap">Active Release:</label>
+          <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
+            {% for r in releases %}
+            <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+      <div class="col-md-3">
+        <input type="search" id="rgRequirementSearch" class="form-control form-control-sm" placeholder="Filter requirements...">
+      </div>
+      <div class="col-md-4">
+        {% if active_release %}
+        <form method="post" action="{{ url_for('requirements.import_requirements') }}" enctype="multipart/form-data" class="d-flex gap-2 justify-content-md-end">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="release_id" value="{{ active_release.id }}">
+          <input type="file" name="file" accept=".csv,.xlsx" class="form-control form-control-sm" style="max-width: 190px;" required>
+          <button type="submit" class="btn btn-sm btn-outline-secondary">Import</button>
+          <a href="{{ url_for('main.download_sample_csv', filename='sample_requirements.csv') }}" class="btn btn-sm btn-outline-secondary" title="Download sample CSV">CSV</a>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if active_release %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Release Scope ({{ requirements|length }})</h2>
+        <div class="d-flex gap-1">
+          <a href="{{ url_for('requirements.list_requirements', release_id=active_release.id) }}" class="btn btn-sm {{ 'btn-primary' if not selected_status else 'btn-outline-secondary' }}">All</a>
+          {% for st in statuses %}
+          <a href="{{ url_for('requirements.list_requirements', release_id=active_release.id, status=st) }}" class="btn btn-sm {{ 'btn-primary' if selected_status == st else 'btn-outline-secondary' }}">{{ st|replace('_', ' ')|title }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="rg-table-wrap">
+        <table class="rg-table" id="rgRequirementsTable">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Requirement</th>
+              <th>Category / Priority</th>
+              <th>Coverage</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in requirements %}
+            <tr>
+              <td class="rg-mono fw-semibold">
+                {{ req.req_code }}
+                {% if req.is_mandatory %}<div class="small text-muted">Mandatory</div>{% endif %}
+              </td>
+              <td>
+                <div class="fw-semibold">{{ req.title }}</div>
+                {% if req.changed_flag %}
+                <span class="rg-badge rg-badge-risk mt-1">Changed &middot; Needs Re-verify</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="rg-badge rg-badge-neutral">{{ req.category }}</span>
+                <span class="rg-badge {{ req.priority|severity_badge }}">{{ req.priority }}</span>
+              </td>
+              <td class="small">
+                <div class="rg-mono">{{ req.linked_test_count }} test(s)</div>
+                <div class="rg-mono {% if req.open_bug_count %}text-danger{% else %}text-muted{% endif %}">{{ req.open_bug_count }} open bug(s)</div>
+              </td>
+              <td><span class="rg-badge {{ req.status|status_badge }}">{{ req.status|replace('_', ' ') }}</span></td>
+              <td class="text-end text-nowrap">
+                <form method="post" action="{{ url_for('requirements.update_status', req_id=req.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="status" value="{{ 'pending' if req.status == 'verified' else 'verified' }}">
+                  <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Reopen' if req.status == 'verified' else 'Verify' }}</button>
+                </form>
+                <form method="post" action="{{ url_for('requirements.toggle_change', req_id=req.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary" title="Flag requirement change for impact analysis">
+                    {{ 'Clear Change' if req.changed_flag else 'Flag Change' }}
+                  </button>
+                </form>
+                <a href="{{ url_for('requirements.list_requirements', release_id=active_release.id, inspect_req_id=req.id) }}" class="btn btn-sm btn-outline-secondary">Impact</a>
+                <form method="post" action="{{ url_for('requirements.delete_requirement', req_id=req.id) }}" class="d-inline" data-confirm="Remove requirement {{ req.req_code }}?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">&times;</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center py-4 text-muted">No requirements found for this release.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Change Impact Analysis</h2>
+        <span class="rg-badge rg-badge-terracotta">{{ impact.total_affected_tests if impact else 0 }} tests impacted</span>
+      </div>
+      <div class="rg-card-body">
+        {% if impact and impact.impacted_items %}
+        <p class="small text-muted mb-3">
+          Tracing {% if inspect_req_id %}selected requirement{% else %}recently modified requirements{% endif %} to linked QA test cases and open defects:
+        </p>
+        {% for item in impact.impacted_items %}
+        <div class="p-3 mb-2 rounded border" style="background: var(--rg-surface-muted);">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="rg-mono">{{ item.requirement.req_code }}</strong>
+            <span class="rg-badge {{ item.impact_severity|severity_badge }}">{{ item.impact_severity }} IMPACT</span>
+          </div>
+          <div class="small fw-semibold mb-1">{{ item.requirement.title }}</div>
+          {% if item.requirement.impact_notes %}
+          <div class="small text-muted mb-2">{{ item.requirement.impact_notes }}</div>
+          {% endif %}
+          <div class="small mb-1"><strong>Affected Tests ({{ item.linked_tests|length }}):</strong></div>
+          {% for tc in item.linked_tests %}
+          <div class="small rg-mono ms-2">&bull; {{ tc.test_code }} ({{ tc.status }})</div>
+          {% else %}
+          <div class="small text-muted ms-2">No linked test cases — coverage gap!</div>
+          {% endfor %}
+          {% if item.linked_bugs %}
+          <div class="small mt-2"><strong>Linked Defects ({{ item.linked_bugs|length }}):</strong></div>
+          {% for b in item.linked_bugs %}
+          <div class="small rg-mono ms-2">&bull; {{ b.bug_code }} ({{ b.severity }} / {{ b.status }})</div>
+          {% endfor %}
+          {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="small text-muted mb-0">No requirements are currently flagged as modified. Click <strong>Flag Change</strong> or <strong>Impact</strong> on any requirement row to inspect downstream test impact.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="rg-card p-4 text-center text-muted">Create a release first before adding requirements.</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/requirements.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,7 @@
+test_code,title,req_code,suite,priority,status,executed_by,duration_seconds,notes
+TC-301,Verify JWK dual-key signature validation,REQ-301,security,critical,passed,Arjun Verma,14.2,Passed in staging
+TC-302,Reject expired JWT kid after rollover grace window,REQ-301,security,critical,passed,Arjun Verma,11.0,Passed
+TC-303,Replay idempotency key returns cached settlement,REQ-302,integration,critical,passed,Meera Patel,18.5,Passed
+TC-304,Token mint p99 latency under 45ms load test,REQ-303,performance,critical,failed,Load Runner,65.0,Exceeded 58ms at peak 3000 RPS
+TC-305,GDPR audit payload includes actor_id and region,REQ-304,compliance,high,passed,Meera Patel,9.8,Passed
+TC-306,Partner telemetry CSV export format check,REQ-305,regression,low,pending,,0.0,Scheduled for RC3

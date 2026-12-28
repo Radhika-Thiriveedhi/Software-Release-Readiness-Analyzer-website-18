@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Log Bug — ReleaseGuard{% endblock %}
+{% block page_title %}Report Release Defect{% endblock %}
+{% block page_subtitle %}Capture bug severity, component impact, and requirement linkage{% endblock %}
+
+{% block content %}
+<div class="rg-card mx-auto" style="max-width: 760px;">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">New Bug Record</h2>
+    <a href="{{ url_for('bugs.list_bugs') }}" class="btn btn-sm btn-outline-secondary">Back to Bugs</a>
+  </div>
+  <div class="rg-card-body">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Release</label>
+          <select name="release_id" class="form-select" required>
+            {% for r in releases %}
+            <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Bug ID</label>
+          <input type="text" name="bug_code" class="form-control rg-mono" placeholder="BUG-220" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Component</label>
+          <input type="text" name="component" class="form-control" value="Core" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Summary</label>
+          <input type="text" name="title" class="form-control" placeholder="Short description of the defect" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Severity</label>
+          <select name="severity" class="form-select">
+            {% for s in severities %}<option value="{{ s }}">{{ s|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Priority</label>
+          <select name="priority" class="form-select">
+            {% for p in priorities %}<option value="{{ p }}">{{ p|upper }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            {% for st in statuses %}<option value="{{ st }}">{{ st|replace('_', ' ')|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Assignee</label>
+          <input type="text" name="assignee" class="form-control" value="Unassigned">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Reported By</label>
+          <input type="text" name="reported_by" class="form-control" value="QA Engineer">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Linked Requirement</label>
+          <select name="requirement_id" class="form-select">
+            <option value="">None</option>
+            {% for req in requirements %}
+            <option value="{{ req.id }}">{{ req.req_code }} — {{ req.title[:40] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Linked Test Case</label>
+          <select name="test_case_id" class="form-select">
+            <option value="">None</option>
+            {% for tc in tests %}
+            <option value="{{ tc.id }}">{{ tc.test_code }} — {{ tc.title[:40] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Reproduction &amp; Technical Notes</label>
+          <textarea name="description" class="form-control" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save Bug</button>
+        <a href="{{ url_for('bugs.list_bugs') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

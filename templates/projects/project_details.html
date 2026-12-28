@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — ReleaseGuard{% endblock %}
+{% block page_title %}{{ project.name }} ({{ project.code }}){% endblock %}
+{% block page_subtitle %}Project governance dossier and release history{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('releases.create_release', project_id=project.id) }}" class="btn btn-sm btn-primary">+ New Release</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Release Versions</h2>
+        <span class="rg-badge rg-badge-neutral">{{ project.releases|length }} version(s)</span>
+      </div>
+      <div class="rg-table-wrap">
+        <table class="rg-table">
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Title</th>
+              <th>Target Date</th>
+              <th>Score</th>
+              <th>Decision</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rel in project.releases %}
+            <tr>
+              <td><span class="rg-version-pill">{{ rel.version }}</span></td>
+              <td>{{ rel.title }}</td>
+              <td>{{ rel.target_date|format_date }}</td>
+              <td><strong class="rg-mono">{{ rel.latest_score or 0 }}%</strong></td>
+              <td><span class="rg-badge {{ (rel.latest_decision or rel.status)|decision_badge }}">{{ rel.latest_decision or rel.status|upper }}</span></td>
+              <td class="text-end">
+                <a href="{{ url_for('releases.release_details', release_id=rel.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+                <a href="{{ url_for('analysis.readiness_analysis', release_id=rel.id) }}" class="btn btn-sm btn-outline-secondary">Analyze</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center py-4 text-muted">No releases yet for this project.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Edit Project Metadata</h2>
+      </div>
+      <div class="rg-card-body">
+        <form method="post" action="{{ url_for('projects.edit_project', project_id=project.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2">
+            <label class="form-label">Project Name</label>
+            <input type="text" class="form-control form-control-sm" name="name" value="{{ project.name }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Owner</label>
+            <input type="text" class="form-control form-control-sm" name="owner" value="{{ project.owner }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Environment</label>
+            <select class="form-select form-select-sm" name="environment">
+              {% for env in environments %}
+              <option value="{{ env }}" {% if env == project.environment %}selected{% endif %}>{{ env }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Repository URL</label>
+            <input type="text" class="form-control form-control-sm" name="repository_url" value="{{ project.repository_url }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control form-control-sm" name="description" rows="2">{{ project.description }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-sm btn-primary w-100 mb-2">Save Changes</button>
+        </form>
+        <form method="post" action="{{ url_for('projects.delete_project', project_id=project.id) }}" data-confirm="Delete project {{ project.name }} and all its releases?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-outline-danger w-100">Delete Project</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

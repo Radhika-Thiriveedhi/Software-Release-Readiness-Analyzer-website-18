@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Reports & Exports — ReleaseGuard{% endblock %}
+{% block page_title %}Release Audit Reports (PDF &amp; JSON){% endblock %}
+{% block page_subtitle %}Generate printable ReportLab audit dossiers and machine-readable readiness exports{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Generate Release Report</h2>
+      </div>
+      <div class="rg-card-body">
+        {% if releases %}
+        <div class="mb-3">
+          <label class="form-label">Select Release Candidate</label>
+          <select id="rgReportReleaseSelect" class="form-select" onchange="window.location='{{ url_for('reports.reports_hub') }}?release_id=' + this.value;">
+            {% for r in releases %}
+            <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% if active_release %}
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('reports.report_preview', release_id=active_release.id) }}" class="btn btn-outline-secondary">Open Interactive Report Preview</a>
+          <form method="post" action="{{ url_for('reports.generate_pdf', release_id=active_release.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="download_now" value="1">
+            <button type="submit" class="btn btn-primary w-100">Generate &amp; Download PDF Audit</button>
+          </form>
+          <form method="post" action="{{ url_for('reports.generate_pdf', release_id=active_release.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="download_now" value="0">
+            <button type="submit" class="btn btn-outline-primary w-100">Archive PDF to Server Reports</button>
+          </form>
+          <a href="{{ url_for('reports.export_json', release_id=active_release.id) }}" class="btn btn-outline-secondary">Export Readiness JSON</a>
+        </div>
+        {% endif %}
+        {% else %}
+        <p class="text-muted mb-0">No releases exist yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Generated PDF Archive ({{ saved_reports|length }})</h2>
+      </div>
+      <div class="rg-table-wrap">
+        <table class="rg-table">
+          <thead>
+            <tr>
+              <th>Report Filename</th>
+              <th>Size</th>
+              <th>Generated At</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rep in saved_reports %}
+            <tr>
+              <td class="rg-mono small">{{ rep.filename }}</td>
+              <td class="small">{{ rep.size_display }}</td>
+              <td class="small rg-mono">{{ rep.modified_at }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{{ url_for('reports.download_pdf', filename=rep.filename) }}" class="btn btn-sm btn-outline-primary">Download</a>
+                <form method="post" action="{{ url_for('reports.delete_pdf', filename=rep.filename) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">&times;</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center py-4 text-muted">No archived PDFs yet. Generate a report to store it here.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

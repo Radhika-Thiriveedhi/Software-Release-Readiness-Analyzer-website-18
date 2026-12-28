@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Release Blockers — ReleaseGuard{% endblock %}
+{% block page_title %}Deployment Blockers{% endblock %}
+{% block page_subtitle %}Conditions that strictly prevent this release from being approved for deployment{% endblock %}
+
+{% block content %}
+<div class="rg-card mb-3">
+  <div class="rg-card-body py-2">
+    <form method="get" class="d-flex align-items-center gap-2" style="max-width: 480px;">
+      <label class="small fw-bold text-nowrap">Active Release:</label>
+      <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
+        {% for r in releases %}
+        <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+{% if active_release and analysis %}
+<div class="rg-card">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">{{ active_release.project_code }} {{ active_release.version }} — {{ analysis.blocker_count }} Blocker(s)</h2>
+    <span class="rg-badge {{ analysis.decision|decision_badge }}">{{ analysis.decision }}</span>
+  </div>
+  <div class="rg-card-body">
+    {% for blk in analysis.blockers %}
+    <div class="rg-blocker-item">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <strong>{{ blk.title }}</strong>
+        <span class="rg-badge {{ blk.severity|severity_badge }}">{{ blk.category }} &middot; {{ blk.severity }}</span>
+      </div>
+      <div class="small">{{ blk.detail }}</div>
+    </div>
+    {% else %}
+    <div class="alert alert-success mb-0">No release blockers detected! All hard gate conditions are satisfied.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Add Test Case — ReleaseGuard{% endblock %}
+{% block page_title %}Add QA Test Case{% endblock %}
+{% block page_subtitle %}Register manual or automated verification coverage linked to requirements{% endblock %}
+
+{% block content %}
+<div class="rg-card mx-auto" style="max-width: 740px;">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">New Test Case</h2>
+    <a href="{{ url_for('testing.list_test_cases') }}" class="btn btn-sm btn-outline-secondary">Back to Test Cases</a>
+  </div>
+  <div class="rg-card-body">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Release</label>
+          <select name="release_id" class="form-select" required>
+            {% for r in releases %}
+            <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Test Code</label>
+          <input type="text" name="test_code" class="form-control rg-mono" placeholder="TC-215" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Suite</label>
+          <select name="suite" class="form-select">
+            {% for s in suites %}<option value="{{ s }}">{{ s|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Test Case Title</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. Verify webhook replay idempotency under duplicate delivery" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Linked Requirement</label>
+          <select name="requirement_id" class="form-select">
+            <option value="">None</option>
+            {% for req in requirements %}
+            <option value="{{ req.id }}">{{ req.req_code }} — {{ req.title[:45] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Priority</label>
+          <select name="priority" class="form-select">
+            {% for p in priorities %}<option value="{{ p }}">{{ p|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Execution Status</label>
+          <select name="status" class="form-select">
+            {% for st in statuses %}<option value="{{ st }}">{{ st|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Executed By</label>
+          <input type="text" name="executed_by" class="form-control" placeholder="QA Engineer / CI Runner">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Duration (seconds)</label>
+          <input type="number" step="0.1" name="duration_seconds" class="form-control" value="10">
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save Test Case</button>
+        <a href="{{ url_for('testing.list_test_cases') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

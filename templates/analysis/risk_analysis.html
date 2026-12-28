@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Risk & Change Impact Analysis — ReleaseGuard{% endblock %}
+{% block page_title %}Release Risk Prediction &amp; Change Impact{% endblock %}
+{% block page_subtitle %}Forecast deployment risk from defects, test gaps, schedule proximity, and changed scope{% endblock %}
+
+{% block content %}
+<div class="rg-card mb-3">
+  <div class="rg-card-body py-2">
+    <form method="get" class="d-flex align-items-center gap-2" style="max-width: 480px;">
+      <label class="small fw-bold text-nowrap">Active Release:</label>
+      <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
+        {% for r in releases %}
+        <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+{% if active_release and analysis %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Predicted Release Risk</h2>
+        <span class="rg-badge {{ analysis.risk_level|risk_badge }}">{{ analysis.risk_level }}</span>
+      </div>
+      <div class="rg-card-body">
+        <div class="rg-serif display-4 fw-bold mb-1">{{ analysis.risk_score }} <span class="fs-5 text-muted">/ 100</span></div>
+        <p class="small text-muted mb-3">Higher scores indicate elevated likelihood of post-deployment incident or rollback.</p>
+        <div class="progress mb-3" style="height: 10px;">
+          <div class="progress-bar {% if analysis.risk_score >= 65 %}progress-bar-crimson{% elif analysis.risk_score >= 30 %}progress-bar-amber{% else %}progress-bar-pine{% endif %}" style="width: {{ analysis.risk_score }}%;"></div>
+        </div>
+        <div class="small">Release Date: <strong>{{ active_release.target_date|format_date }}</strong> ({{ active_release.target_date|due_label }})</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Contributing Risk Factors</h2>
+      </div>
+      <div class="rg-card-body">
+        {% for rf in analysis.risk_factors %}
+        <div class="p-3 mb-2 rounded border" style="background: var(--rg-surface-muted);">
+          <div class="d-flex justify-content-between align-items-center">
+            <strong>{{ rf.factor }}</strong>
+            <span class="rg-badge {{ rf.severity|severity_badge }}">+{{ rf.points }} risk pts</span>
+          </div>
+          <div class="small text-muted mt-1">{{ rf.detail }}</div>
+        </div>
+        {% else %}
+        <div class="alert alert-success mb-0">Minimal risk exposure detected across quality, documentation, and dependencies.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rg-card">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Change Impact Matrix ({{ impact.total_changed_requirements if impact else 0 }} modified requirements)</h2>
+    <a href="{{ url_for('requirements.list_requirements', release_id=active_release.id) }}" class="btn btn-sm btn-outline-secondary">Manage Requirements</a>
+  </div>
+  <div class="rg-card-body">
+    {% if impact and impact.impacted_items %}
+      {% for item in impact.impacted_items %}
+      <div class="p-3 mb-2 border rounded">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div><span class="rg-mono fw-bold">{{ item.requirement.req_code }}</span> — {{ item.requirement.title }}</div>
+          <span class="rg-badge {{ item.impact_severity|severity_badge }}">{{ item.impact_severity }} IMPACT</span>
+        </div>
+        <div class="small text-muted mb-1">{{ item.requirement.impact_notes or 'Changed mid-release.' }}</div>
+        <div class="small">Impacted Tests ({{ item.linked_tests|length }}): {% for t in item.linked_tests %}<span class="rg-mono me-2">{{ t.test_code }} [{{ t.status }}]</span>{% else %}None linked{% endfor %}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted small mb-0">No requirements currently marked as changed for {{ active_release.version }}.</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

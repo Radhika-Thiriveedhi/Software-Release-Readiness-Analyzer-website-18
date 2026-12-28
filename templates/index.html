@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}ReleaseGuard — Software Release Readiness Analyzer{% endblock %}
+{% block page_title %}Command Overview{% endblock %}
+{% block page_subtitle %}Pre-deployment gate validation, rule scoring, and approval governance{% endblock %}
+
+{% block content %}
+<section class="rg-hero-band mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <span class="rg-hero-kicker">Deployment Gate Control</span>
+      <h1>Verify whether a release is genuinely safe to ship before cutover.</h1>
+      <p class="mb-3" style="color: #dcd5c7; max-width: 660px;">
+        ReleaseGuard inspects requirements completion, test execution, unresolved critical bugs, mandatory documentation,
+        and service dependencies against configurable rules — blocking unsafe builds even when progress looks high.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary">Open Readiness Dashboard</a>
+        <a href="{{ url_for('analysis.readiness_analysis') }}" class="btn btn-outline-secondary" style="background: #2f2a24 !important; color: #f4f1ea !important; border-color: #544b40 !important;">Run Analyzer &amp; What-If Simulator</a>
+        <a href="{{ url_for('releases.release_comparison') }}" class="btn btn-outline-secondary" style="background: transparent !important; color: #f4f1ea !important; border-color: #6b6154 !important;">Compare Versions</a>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);">
+        <div class="small text-uppercase fw-bold mb-2" style="color: #e9b49d; letter-spacing: 0.08em;">Portfolio Snapshot</div>
+        <div class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+          <span>Active Projects</span>
+          <strong class="rg-mono">{{ summary.total_projects }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+          <span>Tracked Releases</span>
+          <strong class="rg-mono">{{ summary.total_releases }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom border-secondary-subtle">
+          <span>Ready / Blocked / At Risk</span>
+          <strong class="rg-mono">{{ summary.ready_releases }} / {{ summary.blocked_releases }} / {{ summary.at_risk_releases }}</strong>
+        </div>
+        <div class="d-flex justify-content-between pt-2">
+          <span>Open Critical Defects</span>
+          <strong class="rg-mono" style="color: #f3b5b5;">{{ summary.open_critical_bugs }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="rg-card h-100">
+      <div class="rg-card-body">
+        <div class="rg-badge rg-badge-terracotta mb-2">Step 1 · Scope &amp; Evidence</div>
+        <h2 class="h6 fw-bold">Collect Release Signals</h2>
+        <p class="text-muted small mb-3">Track mandatory requirements, CSV/Excel QA imports, open defects, uploaded runbooks, and service dependencies per version.</p>
+        <a href="{{ url_for('projects.list_projects') }}" class="small fw-bold">Browse Projects &rarr;</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="rg-card h-100">
+      <div class="rg-card-body">
+        <div class="rg-badge rg-badge-risk mb-2">Step 2 · Rule Gate &amp; Risk</div>
+        <h2 class="h6 fw-bold">Evaluate Custom Rules &amp; Blockers</h2>
+        <p class="text-muted small mb-3">Weighted rules score overall readiness while hard blockers immediately hold deployment until resolved. Test changes via What-If Simulation.</p>
+        <a href="{{ url_for('rules.list_rules') }}" class="small fw-bold">Configure Gate Rules &rarr;</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="rg-card h-100">
+      <div class="rg-card-body">
+        <div class="rg-badge rg-badge-ready mb-2">Step 3 · Sign-Off &amp; Audit</div>
+        <h2 class="h6 fw-bold">Approve &amp; Export PDF Audit</h2>
+        <p class="text-muted small mb-3">Require QA, Security, and Release Manager sign-offs and generate executive ReportLab PDF reports for deployment audits.</p>
+        <a href="{{ url_for('reports.reports_hub') }}" class="small fw-bold">Open PDF Reports &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rg-card">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Current Release Pipeline</h2>
+    <a href="{{ url_for('releases.list_releases') }}" class="btn btn-sm btn-outline-secondary">All Releases</a>
+  </div>
+  <div class="rg-table-wrap">
+    <table class="rg-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Version</th>
+          <th>Release Title</th>
+          <th>Target Date</th>
+          <th>Readiness Score</th>
+          <th>Gate Decision</th>
+          <th>Risk</th>
+          <th class="text-end">Inspect</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rel in summary.releases %}
+        <tr>
+          <td><span class="rg-project-code">{{ rel.project_code }}</span> {{ rel.project_name }}</td>
+          <td><span class="rg-mono fw-semibold">{{ rel.version }}</span></td>
+          <td>{{ rel.title }}</td>
+          <td>
+            <div>{{ rel.target_date|format_date }}</div>
+            <div class="small text-muted">{{ rel.target_date|due_label }}</div>
+          </td>
+          <td>
+            {% set sc = rel.latest_score or 0 %}
+            <div class="d-flex align-items-center gap-2">
+              <strong class="rg-mono">{{ sc }}%</strong>
+              <div class="progress flex-grow-1" style="height: 6px; min-width: 70px;">
+                <div class="progress-bar {% if sc >= 85 %}progress-bar-pine{% elif sc >= 60 %}progress-bar-amber{% else %}progress-bar-crimson{% endif %}" style="width: {{ sc }}%;"></div>
+              </div>
+            </div>
+          </td>
+          <td><span class="rg-badge {{ (rel.latest_decision or rel.status)|decision_badge }}">{{ rel.latest_decision or rel.status|upper }}</span></td>
+          <td><span class="rg-badge {{ rel.latest_risk_level|risk_badge }}">{{ rel.latest_risk_level or 'PENDING' }}</span></td>
+          <td class="text-end">
+            <a href="{{ url_for('releases.release_details', release_id=rel.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+            <a href="{{ url_for('analysis.readiness_analysis', release_id=rel.id) }}" class="btn btn-sm btn-outline-secondary">Analyze</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">No releases configured yet. Create a project and release to begin.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

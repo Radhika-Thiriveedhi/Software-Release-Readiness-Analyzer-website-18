@@ -1,0 +1,4 @@
+bug_code,title,description,severity,priority,status,component,assignee,reported_by,req_code
+BUG-301,Redis Lua lock contention spikes p99 latency above 55ms,Under 3000 RPS token burst the rate-limit Lua lock stalls worker pool,critical,p0,open,Rate Limiter,Rohan Kulkarni,Load Runner,REQ-303
+BUG-302,Webhook signature header missing on 307 redirect retries,Redirect replay omits X-Signature-V2 header,high,p1,in_progress,Webhook Edge,Siddharth Rao,Meera Patel,REQ-304
+BUG-303,CSV export date column uses local server offset instead of UTC,Minor formatting inconsistency in optional export,low,p3,resolved,Reporting,Devika Menon,Meera Patel,REQ-305

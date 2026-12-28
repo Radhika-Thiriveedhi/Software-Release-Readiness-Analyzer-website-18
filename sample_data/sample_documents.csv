@@ -1,0 +1,6 @@
+doc_type,title,required,status,file_name,uploaded_by,notes
+release_notes,Release Notes & Migration Summary,1,approved,release_notes.md,Vikram Nair,Reviewed by Product & Engineering
+test_report,QA Execution & Load Test Summary,1,uploaded,qa_summary.pdf,Meera Patel,Includes load test baseline
+security_audit,Security & Vulnerability Scan Sign-Off,1,missing,,Arjun Verma,Pending SAST + DAST final pass
+rollback_plan,Production Rollback & Recovery Runbook,1,missing,,Vikram Nair,Needs DBA verification
+api_changelog,OpenAPI Diff & Deprecation Notice,0,draft,api_diff.md,Ananya Deshmukh,Optional external partner notice

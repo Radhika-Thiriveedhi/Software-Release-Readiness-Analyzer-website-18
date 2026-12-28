@@ -1,0 +1,6 @@
+req_code,title,description,category,priority,status,owner,is_mandatory,changed_flag,impact_notes
+REQ-301,JWT key rotation zero-downtime rollover,Support dual active JWK kids during 24h rotation window,security,critical,verified,Security Guild,1,0,
+REQ-302,Idempotency key replay lock under failover,Persist idempotency tokens in primary + replica Redis,functional,critical,verified,Core API,1,0,
+REQ-303,P99 token mint latency under 45ms,Load test verified at 3000 RPS sustained,performance,high,in_progress,Platform SRE,1,1,Rate limiter Redis Lua script updated in RC2.
+REQ-304,GDPR consent audit webhook payload,Include actor_id and region code in webhook audit event,compliance,high,verified,Compliance,1,0,
+REQ-305,Optional partner telemetry export CSV,Add partner-scoped daily CSV export endpoint,functional,low,pending,Reporting,0,0,

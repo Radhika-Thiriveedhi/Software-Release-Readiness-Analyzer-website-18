@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Releases — ReleaseGuard{% endblock %}
+{% block page_title %}Release Versions{% endblock %}
+{% block page_subtitle %}Track target dates, readiness scores, blockers, and sign-off status{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('releases.release_comparison') }}" class="btn btn-sm btn-outline-secondary">Compare Versions</a>
+<a href="{{ url_for('releases.create_release') }}" class="btn btn-sm btn-primary">+ Create Release</a>
+{% endblock %}
+
+{% block content %}
+<div class="rg-card mb-3">
+  <div class="rg-card-body py-2">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <input type="search" id="rgReleaseSearch" class="form-control form-control-sm" placeholder="Quick search version, project, or title...">
+      </div>
+      <div class="col-md-3">
+        <select name="project_id" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All Projects</option>
+          {% for p in projects %}
+          <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All Workflow Statuses</option>
+          {% for st in statuses %}
+          <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st|replace('_', ' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 text-end">
+        <a href="{{ url_for('releases.list_releases') }}" class="btn btn-sm btn-outline-secondary w-100">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="rg-card">
+  <div class="rg-table-wrap">
+    <table class="rg-table" id="rgReleasesTable">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Version</th>
+          <th>Release Title</th>
+          <th>Type / Env</th>
+          <th>Target Date</th>
+          <th>Readiness</th>
+          <th>Decision</th>
+          <th>Blockers</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rel in releases %}
+        <tr>
+          <td><span class="rg-project-code">{{ rel.project_code }}</span></td>
+          <td><a href="{{ url_for('releases.release_details', release_id=rel.id) }}" class="rg-version-pill text-decoration-none">{{ rel.version }}</a></td>
+          <td>
+            <div class="fw-semibold">{{ rel.title }}</div>
+            <div class="small text-muted">Manager: {{ rel.release_manager }}</div>
+          </td>
+          <td><span class="rg-badge rg-badge-neutral">{{ rel.release_type }} &middot; {{ rel.environment }}</span></td>
+          <td>
+            <div>{{ rel.target_date|format_date }}</div>
+            <div class="small text-muted">{{ rel.target_date|due_label }}</div>
+          </td>
+          <td><strong class="rg-mono">{{ rel.latest_score if rel.latest_score is not none else '—' }}%</strong></td>
+          <td><span class="rg-badge {{ (rel.latest_decision or rel.status)|decision_badge }}">{{ rel.latest_decision or rel.status|upper }}</span></td>
+          <td><span class="rg-mono">{{ rel.latest_blocker_count if rel.latest_blocker_count is not none else 0 }}</span></td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('releases.release_details', release_id=rel.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+            <a href="{{ url_for('analysis.readiness_analysis', release_id=rel.id) }}" class="btn btn-sm btn-outline-secondary">Analyze</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center py-4 text-muted">No matching releases found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/releases.js') }}"></script>
+{% endblock %}

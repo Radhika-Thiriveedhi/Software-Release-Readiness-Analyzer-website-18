@@ -1,0 +1,30 @@
+"""Unit tests for test_completion_checker."""
+
+from __future__ import annotations
+
+from analyzer.test_completion_checker import check_test_completion
+
+
+def test_test_execution_and_pass_rates():
+    cases = [
+        {"id": 1, "test_code": "T-1", "suite": "unit", "priority": "high", "status": "passed"},
+        {"id": 2, "test_code": "T-2", "suite": "e2e", "priority": "critical", "status": "failed"},
+        {"id": 3, "test_code": "T-3", "suite": "e2e", "priority": "high", "status": "pending"},
+        {"id": 4, "test_code": "T-4", "suite": "regression", "priority": "low", "status": "skipped"},
+    ]
+    res = check_test_completion(cases)
+    assert res["active_total"] == 3
+    assert res["executed_count"] == 2
+    assert res["passed"] == 1
+    assert res["failed_count"] == 1
+    assert res["pending_count"] == 1
+    assert res["failed_critical_count"] == 1
+    assert res["execution_rate"] == 66.7
+    assert res["pass_rate"] == 33.3
+
+
+def test_empty_test_suite():
+    res = check_test_completion([])
+    assert res["total"] == 0
+    assert res["execution_rate"] == 0.0
+    assert res["pass_rate"] == 0.0

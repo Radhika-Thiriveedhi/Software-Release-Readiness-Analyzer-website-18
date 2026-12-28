@@ -1,0 +1,4 @@
+code,name,description,owner,repository_url,environment
+AUTH-EDGE,AuthEdge OAuth Gateway,OAuth 2.1 and mTLS token issuance edge service,Siddharth Rao,https://git.internal.corp/security/authedge,Production
+LEDGER-BATCH,LedgerBatch Nightly Settler,End-of-day reconciliation and clearing batch workers,Ananya Deshmukh,https://git.internal.corp/payments/ledger-batch,Production
+NOTIFY-HUB,NotifyHub Multi-Channel Dispatcher,Transactional email SMS and webhook delivery engine,Kavya Iyer,https://git.internal.corp/platform/notify-hub,Staging

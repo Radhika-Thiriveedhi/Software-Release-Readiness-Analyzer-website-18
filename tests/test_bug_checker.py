@@ -1,0 +1,22 @@
+"""Unit tests for bug_checker."""
+
+from __future__ import annotations
+
+from analyzer.bug_checker import check_bugs
+
+
+def test_bug_severity_and_resolution_counts():
+    bugs = [
+        {"id": 1, "bug_code": "B-1", "severity": "critical", "status": "open", "assignee": "Unassigned"},
+        {"id": 2, "bug_code": "B-2", "severity": "critical", "status": "in_progress", "assignee": "Rohan"},
+        {"id": 3, "bug_code": "B-3", "severity": "high", "status": "open", "assignee": "Ananya"},
+        {"id": 4, "bug_code": "B-4", "severity": "critical", "status": "verified", "assignee": "Meera"},
+        {"id": 5, "bug_code": "B-5", "severity": "low", "status": "resolved", "assignee": "Meera"},
+    ]
+    res = check_bugs(bugs)
+    assert res["open_critical"] == 2
+    assert res["open_high"] == 1
+    assert res["open_total"] == 3
+    assert res["resolved_total"] == 2
+    assert res["unassigned_severe_count"] == 1
+    assert res["has_critical_bugs"] is True

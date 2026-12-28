@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Release Comparison — ReleaseGuard{% endblock %}
+{% block page_title %}Release Readiness Comparison{% endblock %}
+{% block page_subtitle %}Compare two release candidates side-by-side across score, blockers, defects, and gate rules{% endblock %}
+
+{% block content %}
+<div class="rg-card mb-4">
+  <div class="rg-card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label">Baseline Release (A)</label>
+        <select name="release_a" class="form-select">
+          {% for r in all_releases %}
+          <option value="{{ r.id }}" {% if selected_a == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Comparison Release (B)</label>
+        <select name="release_b" class="form-select">
+          {% for r in all_releases %}
+          <option value="{{ r.id }}" {% if selected_b == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Compare</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if comparison %}
+<div class="rg-compare-grid mb-4">
+  <div class="rg-compare-card">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span class="rg-version-pill">{{ comparison.release_a.project_code }} {{ comparison.release_a.version }}</span>
+      <span class="rg-badge {{ comparison.report_a.decision|decision_badge }}">{{ comparison.report_a.decision }}</span>
+    </div>
+    <div class="rg-serif display-5 fw-bold">{{ comparison.report_a.readiness_score }}%</div>
+    <div class="small text-muted mb-3">{{ comparison.release_a.title }}</div>
+    <div class="small">Blockers: <strong>{{ comparison.report_a.blocker_count }}</strong> &middot; Risk: <strong>{{ comparison.report_a.risk_level }}</strong></div>
+    <div class="small">Open Critical Bugs: <strong>{{ comparison.report_a.bugs_summary.open_critical }}</strong> &middot; Test Pass: <strong>{{ comparison.report_a.tests_summary.pass_rate }}%</strong></div>
+  </div>
+
+  <div class="rg-compare-card">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span class="rg-version-pill">{{ comparison.release_b.project_code }} {{ comparison.release_b.version }}</span>
+      <span class="rg-badge {{ comparison.report_b.decision|decision_badge }}">{{ comparison.report_b.decision }}</span>
+    </div>
+    <div class="d-flex align-items-baseline gap-2">
+      <div class="rg-serif display-5 fw-bold">{{ comparison.report_b.readiness_score }}%</div>
+      <span class="{% if comparison.score_delta >= 0 %}rg-delta-positive{% else %}rg-delta-negative{% endif %}">
+        ({{ '+' if comparison.score_delta >= 0 else '' }}{{ comparison.score_delta }}%)
+      </span>
+    </div>
+    <div class="small text-muted mb-3">{{ comparison.release_b.title }}</div>
+    <div class="small">Blockers: <strong>{{ comparison.report_b.blocker_count }}</strong> &middot; Risk: <strong>{{ comparison.report_b.risk_level }}</strong></div>
+    <div class="small">Open Critical Bugs: <strong>{{ comparison.report_b.bugs_summary.open_critical }}</strong> &middot; Test Pass: <strong>{{ comparison.report_b.tests_summary.pass_rate }}%</strong></div>
+  </div>
+</div>
+
+<div class="rg-card">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Rule-by-Rule Comparison Matrix</h2>
+  </div>
+  <div class="rg-table-wrap">
+    <table class="rg-table">
+      <thead>
+        <tr>
+          <th>Release Gate Rule</th>
+          <th>{{ comparison.release_a.project_code }} {{ comparison.release_a.version }}</th>
+          <th>{{ comparison.release_b.project_code }} {{ comparison.release_b.version }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in comparison.rule_comparison %}
+        <tr>
+          <td class="fw-semibold">{{ row.name }}</td>
+          <td>
+            <span class="rg-mono">{{ row.a_actual }}{{ row.unit }}</span>
+            <span class="rg-badge {{ 'rg-badge-ready' if row.a_passed else 'rg-badge-blocked' }} ms-2">{{ 'PASS' if row.a_passed else 'FAIL' }}</span>
+          </td>
+          <td>
+            {% if row.b_actual is not none %}
+            <span class="rg-mono">{{ row.b_actual }}{{ row.unit }}</span>
+            <span class="rg-badge {{ 'rg-badge-ready' if row.b_passed else 'rg-badge-blocked' }} ms-2">{{ 'PASS' if row.b_passed else 'FAIL' }}</span>
+            {% else %}
+            <span class="text-muted">Not configured</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="rg-card p-4 text-center text-muted">Need at least two releases to run a side-by-side comparison.</div>
+{% endif %}
+{% endblock %}

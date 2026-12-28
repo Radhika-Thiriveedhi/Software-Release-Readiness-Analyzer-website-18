@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ bug.bug_code }} — ReleaseGuard{% endblock %}
+{% block page_title %}{{ bug.bug_code }} — {{ bug.title }}{% endblock %}
+{% block page_subtitle %}{{ bug.project_code }} {{ bug.release_version }} &middot; Component: {{ bug.component }}{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <div class="d-flex align-items-center gap-2">
+          <span class="rg-badge {{ bug.severity|severity_badge }}">{{ bug.severity }} ({{ bug.priority }})</span>
+          <span class="rg-badge {{ bug.status|status_badge }}">{{ bug.status|replace('_', ' ') }}</span>
+        </div>
+        <a href="{{ url_for('bugs.list_bugs', release_id=bug.release_id) }}" class="btn btn-sm btn-outline-secondary">Back to Defect Queue</a>
+      </div>
+      <div class="rg-card-body">
+        <h2 class="h5 fw-bold mb-2">{{ bug.title }}</h2>
+        <p class="text-muted">{{ bug.description or 'No detailed reproduction notes logged yet.' }}</p>
+        <hr>
+        <div class="row g-3 small">
+          <div class="col-md-4"><strong>Assignee:</strong> {{ bug.assignee }}</div>
+          <div class="col-md-4"><strong>Reported By:</strong> {{ bug.reported_by }}</div>
+          <div class="col-md-4"><strong>Created:</strong> {{ bug.created_at|format_ts }}</div>
+          <div class="col-md-4"><strong>Linked Req:</strong> <span class="rg-mono">{{ bug.req_code or '—' }}</span></div>
+          <div class="col-md-4"><strong>Linked Test:</strong> <span class="rg-mono">{{ bug.test_code or '—' }}</span></div>
+          <div class="col-md-4"><strong>Resolved At:</strong> {{ bug.resolved_at|format_ts if bug.resolved_at else 'Pending' }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Update Defect Status</h2>
+      </div>
+      <div class="rg-card-body">
+        <form method="post" action="{{ url_for('bugs.update_status', bug_id=bug.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+              {% for st in statuses %}
+              <option value="{{ st }}" {% if st == bug.status %}selected{% endif %}>{{ st|replace('_', ' ')|title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Assignee</label>
+            <input type="text" name="assignee" class="form-control" value="{{ bug.assignee }}">
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mb-2">Save Status</button>
+        </form>
+        <form method="post" action="{{ url_for('bugs.delete_bug', bug_id=bug.id) }}" data-confirm="Delete bug {{ bug.bug_code }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-danger w-100">Delete Bug</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

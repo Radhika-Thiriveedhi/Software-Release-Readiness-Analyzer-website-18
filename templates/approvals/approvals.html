@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Release Approvals — ReleaseGuard{% endblock %}
+{% block page_title %}Approval Governance Workflow{% endblock %}
+{% block page_subtitle %}Require authorized QA, Security, and Engineering sign-off before releasing{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Approval Queue ({{ approvals|length }})</h2>
+        <form method="get" class="d-flex gap-2">
+          <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Releases</option>
+            {% for r in releases %}
+            <option value="{{ r.id }}" {% if filter_release_id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+      <div class="rg-table-wrap">
+        <table class="rg-table">
+          <thead>
+            <tr>
+              <th>Release</th>
+              <th>Reviewer</th>
+              <th>Role</th>
+              <th>Decision</th>
+              <th>Decided At</th>
+              <th class="text-end">Review</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ap in approvals %}
+            <tr>
+              <td>
+                <span class="rg-project-code">{{ ap.project_code }}</span>
+                <span class="rg-mono fw-semibold ms-1">{{ ap.release_version }}</span>
+              </td>
+              <td class="fw-semibold">{{ ap.reviewer_name }}</td>
+              <td>{{ ap.reviewer_role }}</td>
+              <td><span class="rg-badge {{ ap.decision|decision_badge }}">{{ ap.decision|replace('_', ' ') }}</span></td>
+              <td class="small rg-mono">{{ ap.decided_at|format_ts if ap.decided_at else 'Pending' }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('approvals.approval_details', approval_id=ap.id) }}" class="btn btn-sm btn-outline-primary">Open Gate</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center py-4 text-muted">No approval tasks logged yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Request Sign-Off</h2>
+      </div>
+      <div class="rg-card-body">
+        <form method="post" action="{{ url_for('approvals.request_approval') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2">
+            <label class="form-label">Release</label>
+            <select name="release_id" class="form-select form-select-sm" required>
+              {% for r in releases %}
+              <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Reviewer Name</label>
+            <input type="text" name="reviewer_name" class="form-control form-control-sm" placeholder="e.g. Arjun Verma" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Role</label>
+            <select name="reviewer_role" class="form-select form-select-sm">
+              {% for role in reviewer_roles %}<option value="{{ role }}">{{ role }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Sign-off Scope / Note</label>
+            <textarea name="comments" class="form-control form-control-sm" rows="2" placeholder="Optional instruction for reviewer"></textarea>
+          </div>
+          <button type="submit" class="btn btn-sm btn-primary w-100">Assign Approval Gate</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

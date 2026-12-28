@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Readiness Analysis — ReleaseGuard{% endblock %}
+{% block page_title %}Release Readiness Analyzer{% endblock %}
+{% block page_subtitle %}Evaluate gate rules, detect deployment blockers, and test fixes in the What-If Simulator{% endblock %}
+
+{% block content %}
+<div class="rg-card mb-3">
+  <div class="rg-card-body py-2">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <form method="get" class="d-flex align-items-center gap-2">
+          <label class="small fw-bold text-nowrap">Active Release:</label>
+          <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
+            {% for r in releases %}
+            <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+      <div class="col-md-6 text-md-end">
+        {% if active_release %}
+        <form method="post" action="{{ url_for('analysis.run_analysis', release_id=active_release.id) }}" class="d-inline-flex gap-2 align-items-center">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="text" name="notes" class="form-control form-control-sm" style="max-width: 220px;" placeholder="Analysis run note...">
+          <button type="submit" class="btn btn-sm btn-primary">Run &amp; Save Analysis</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if active_release and analysis %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Readiness Decision — {{ active_release.project_code }} {{ active_release.version }}</h2>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('analysis.readiness_details', release_id=active_release.id) }}" class="btn btn-sm btn-outline-secondary">Full Breakdown</a>
+          <a href="{{ url_for('reports.report_preview', release_id=active_release.id) }}" class="btn btn-sm btn-outline-primary">Report Preview</a>
+        </div>
+      </div>
+      <div class="rg-card-body">
+        <div class="rg-score-panel mb-4">
+          <div class="rg-score-dial decision-{{ analysis.decision|lower }}">
+            <div class="rg-score-number">{{ analysis.readiness_score }}%</div>
+            <div class="rg-score-caption">{{ analysis.decision }}</div>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+              <span class="rg-badge {{ analysis.decision|decision_badge }}">{{ analysis.decision }}</span>
+              <span class="rg-badge {{ analysis.risk_level|risk_badge }}">Risk: {{ analysis.risk_level }} ({{ analysis.risk_score }}/100)</span>
+              <span class="rg-badge rg-badge-neutral">{{ analysis.rule_pass_count }} passed / {{ analysis.rule_fail_count }} failed rules</span>
+            </div>
+            <p class="small text-muted mb-2">
+              {% if analysis.decision == 'BLOCKED' %}
+              Deployment is currently blocked by {{ analysis.blocker_count }} hard release gate failure(s). Even high overall progress cannot override active blockers.
+              {% elif analysis.decision == 'AT_RISK' %}
+              No hard blockers remain, but warning rules or modified requirements require review before final sign-off.
+              {% else %}
+              All active release gates, defect limits, and documentation checks pass. Ready for stakeholder approval.
+              {% endif %}
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{{ url_for('analysis.blockers', release_id=active_release.id) }}" class="btn btn-sm btn-outline-danger">View {{ analysis.blocker_count }} Blocker(s)</a>
+              <a href="{{ url_for('analysis.risk_analysis', release_id=active_release.id) }}" class="btn btn-sm btn-outline-secondary">Risk &amp; Impact</a>
+              <a href="{{ url_for('analysis.recommendations', release_id=active_release.id) }}" class="btn btn-sm btn-outline-secondary">Action Plan</a>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="h6 fw-bold mb-2">Domain Readiness Scores</h3>
+        <div class="rg-chart-box" style="height: 210px;"><canvas id="rgDomainScoresChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">What-If Readiness Simulator</h2>
+        <span class="rg-badge rg-badge-terracotta">Non-Destructive</span>
+      </div>
+      <div class="rg-card-body">
+        <p class="small text-muted mb-3">
+          Toggle hypothetical fixes to see how the readiness score and gate decision respond without altering live database records:
+        </p>
+        <form id="rgWhatIfForm" data-release-id="{{ active_release.id }}">
+          <label class="rg-sim-toggle"><span class="small fw-semibold">Resolve all open critical bugs</span><input type="checkbox" class="form-check-input" name="resolve_critical_bugs"></label>
+          <label class="rg-sim-toggle"><span class="small fw-semibold">Resolve all open high-severity bugs</span><input type="checkbox" class="form-check-input" name="resolve_high_bugs"></label>
+          <label class="rg-sim-toggle"><span class="small fw-semibold">Pass all pending test cases</span><input type="checkbox" class="form-check-input" name="pass_pending_tests"></label>
+          <label class="rg-sim-toggle"><span class="small fw-semibold">Fix failed &amp; blocked test cases</span><input type="checkbox" class="form-check-input" name="fix_failed_tests"></label>
+          <label class="rg-sim-toggle"><span class="small fw-semibold">Upload missing mandatory docs</span><input type="checkbox" class="form-check-input" name="complete_missing_docs"></label>
+          <label class="rg-sim-toggle"><span class="small fw-semibold">Verify all remaining requirements</span><input type="checkbox" class="form-check-input" name="verify_requirements"></label>
+          <label class="rg-sim-toggle"><span class="small fw-semibold">Mark all dependencies ready</span><input type="checkbox" class="form-check-input" name="ready_dependencies"></label>
+        </form>
+
+        <div class="rg-sim-box mt-3" id="rgSimResultBox">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small text-uppercase fw-bold text-muted">Simulated Readiness</span>
+            <span id="rgSimDecision" class="rg-badge {{ analysis.decision|decision_badge }}">{{ analysis.decision }}</span>
+          </div>
+          <div class="d-flex align-items-baseline gap-2">
+            <span id="rgSimScore" class="rg-serif fs-2 fw-bold">{{ analysis.readiness_score }}%</span>
+            <span id="rgSimDelta" class="small text-muted">Baseline {{ analysis.readiness_score }}%</span>
+          </div>
+          <div class="small mt-1">
+            <span id="rgSimBlockers">{{ analysis.blocker_count }} active blocker(s)</span> &middot;
+            Risk: <strong id="rgSimRisk">{{ analysis.risk_level }} ({{ analysis.risk_score }}/100)</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rg-card mb-4">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Gate Rule Evaluation Matrix</h2>
+    <a href="{{ url_for('rules.list_rules') }}" class="btn btn-sm btn-outline-secondary">Edit Rules</a>
+  </div>
+  <div class="rg-table-wrap">
+    <table class="rg-table">
+      <thead>
+        <tr>
+          <th>Rule</th>
+          <th>Category</th>
+          <th>Actual Value</th>
+          <th>Required Condition</th>
+          <th>Weight</th>
+          <th>Enforcement</th>
+          <th>Outcome</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in analysis.rule_results %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ r.name }}</div>
+            <div class="small text-muted">{{ r.description }}</div>
+          </td>
+          <td><span class="rg-badge rg-badge-neutral">{{ r.category }}</span></td>
+          <td class="rg-mono fw-bold">{{ r.actual_value }}{{ r.unit }}</td>
+          <td class="rg-mono">{{ r.operator }} {{ r.threshold_value }}{{ r.unit }}</td>
+          <td class="rg-mono">{{ r.weight }}%</td>
+          <td>{% if r.is_blocker %}<span class="rg-badge rg-badge-blocked">Hard Blocker</span>{% else %}<span class="rg-badge rg-badge-risk">Warning</span>{% endif %}</td>
+          <td><span class="rg-badge {{ 'rg-badge-ready' if r.passed else ('rg-badge-blocked' if r.is_blocker else 'rg-badge-risk') }}">{{ 'PASSED' if r.passed else 'FAILED' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="rg-card">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Analysis History for {{ active_release.version }}</h2>
+  </div>
+  <div class="rg-table-wrap">
+    <table class="rg-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Score</th>
+          <th>Decision</th>
+          <th>Risk</th>
+          <th>Blockers</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td class="rg-mono small">{{ h.recorded_at|format_ts }}</td>
+          <td class="rg-mono fw-bold">{{ h.readiness_score }}%</td>
+          <td><span class="rg-badge {{ h.decision|decision_badge }}">{{ h.decision }}</span></td>
+          <td><span class="rg-badge {{ h.risk_level|risk_badge }}">{{ h.risk_level }}</span></td>
+          <td class="rg-mono">{{ h.blocker_count }}</td>
+          <td class="small text-muted">{{ h.notes or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center py-3 text-muted">Click "Run &amp; Save Analysis" to log historical runs.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if analysis and analysis.domain_scores is defined %}
+<script>
+window.rgDomainScores = {{ analysis.domain_scores|tojson }};
+</script>
+{% elif analysis %}
+<script>
+window.rgDomainScores = {
+  requirements: {{ analysis.requirements_summary.get('mandatory_completion_rate', 0) }},
+  testing: {{ analysis.tests_summary.get('pass_rate', 0) }},
+  bugs: {{ 100 if analysis.bugs_summary.get('open_critical', 0) == 0 and analysis.bugs_summary.get('open_high', 0) == 0 else [0, 100 - analysis.bugs_summary.get('open_critical', 0)*35 - analysis.bugs_summary.get('open_high', 0)*10]|max }},
+  documentation: {{ analysis.docs_summary.get('required_completion_rate', 0) }},
+  dependencies: {{ analysis.dependencies_summary.get('ready_rate', 100) }}
+};
+</script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

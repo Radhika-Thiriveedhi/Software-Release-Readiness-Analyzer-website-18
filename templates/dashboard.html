@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ReleaseGuard{% endblock %}
+{% block page_title %}Release Readiness Dashboard{% endblock %}
+{% block page_subtitle %}Portfolio release health, blockers, and historical score movement{% endblock %}
+
+{% block content %}
+<div class="rg-kpi-grid mb-4">
+  <div class="rg-kpi-card kpi-copper">
+    <div class="rg-kpi-label">Projects &amp; Releases</div>
+    <div class="rg-kpi-value">{{ summary.total_projects }} <span class="fs-5 text-muted">/ {{ summary.total_releases }}</span></div>
+    <div class="rg-kpi-sub">Active repositories &amp; candidate versions</div>
+  </div>
+  <div class="rg-kpi-card kpi-pine">
+    <div class="rg-kpi-label">Ready for Release</div>
+    <div class="rg-kpi-value">{{ summary.ready_releases }}</div>
+    <div class="rg-kpi-sub">Passed all gate rules &amp; zero blockers</div>
+  </div>
+  <div class="rg-kpi-card kpi-amber">
+    <div class="rg-kpi-label">At Risk Releases</div>
+    <div class="rg-kpi-value">{{ summary.at_risk_releases }}</div>
+    <div class="rg-kpi-sub">Warning rules or scope changes pending</div>
+  </div>
+  <div class="rg-kpi-card kpi-crimson">
+    <div class="rg-kpi-label">Blocked Releases</div>
+    <div class="rg-kpi-value">{{ summary.blocked_releases }}</div>
+    <div class="rg-kpi-sub">{{ summary.open_critical_bugs }} open critical bug(s) portfolio-wide</div>
+  </div>
+  <div class="rg-kpi-card">
+    <div class="rg-kpi-label">Avg Readiness / Sign-Offs</div>
+    <div class="rg-kpi-value">{{ summary.avg_readiness_score }}%</div>
+    <div class="rg-kpi-sub">{{ summary.pending_approvals }} pending reviewer approval(s)</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Release Gate Status</h2>
+        <span class="small text-muted">Decision split</span>
+      </div>
+      <div class="rg-card-body">
+        <div class="rg-chart-box"><canvas id="rgStatusDoughnut"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Readiness Score by Release</h2>
+        <a href="{{ url_for('releases.release_comparison') }}" class="btn btn-sm btn-outline-secondary">Compare Versions</a>
+      </div>
+      <div class="rg-card-body">
+        <div class="rg-chart-box"><canvas id="rgReleaseScoresBar"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Readiness Trend Over Analysis Runs</h2>
+        <span class="small text-muted">Recent history</span>
+      </div>
+      <div class="rg-card-body">
+        <div class="rg-chart-box"><canvas id="rgHistoryTrendLine"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Recent Analysis Activity</h2>
+        <a href="{{ url_for('analysis.readiness_analysis') }}" class="btn btn-sm btn-primary">Analyzer Hub</a>
+      </div>
+      <div class="rg-card-body">
+        {% for item in summary.recent_history[:6] %}
+        <div class="rg-activity-item">
+          <div>
+            <div class="fw-semibold">
+              <span class="rg-mono">{{ item.project_code }} {{ item.version }}</span>
+              <span class="rg-badge {{ item.decision|decision_badge }} ms-1">{{ item.decision }}</span>
+            </div>
+            <div class="small text-muted">{{ item.notes or 'Readiness evaluation run' }} &middot; {{ item.recorded_at|format_ts }}</div>
+          </div>
+          <div class="text-end">
+            <div class="rg-mono fw-bold">{{ item.readiness_score }}%</div>
+            <div class="small text-muted">{{ item.blocker_count }} blocker(s)</div>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No historical analysis activity recorded yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,47 @@
+/* Editorial data tables and filter bars */
+
+.rg-table-wrap {
+  overflow-x: auto;
+}
+
+.rg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.rg-table thead th {
+  background-color: var(--rg-surface-muted);
+  color: var(--rg-ink-secondary);
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid var(--rg-border-strong);
+  white-space: nowrap;
+}
+
+.rg-table tbody td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--rg-border);
+  vertical-align: middle;
+  color: var(--rg-ink);
+}
+
+.rg-table tbody tr:hover {
+  background-color: #fbfaf6;
+}
+
+.rg-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}

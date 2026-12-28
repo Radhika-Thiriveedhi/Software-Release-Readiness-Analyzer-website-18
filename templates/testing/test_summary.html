@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Test Suite Summary — ReleaseGuard{% endblock %}
+{% block page_title %}Test Execution Summary{% endblock %}
+{% block page_subtitle %}Suite-level pass rates, execution progress, and critical test alerts{% endblock %}
+
+{% block content %}
+{% if active_release and summary %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">{{ active_release.project_code }} {{ active_release.version }} Distribution</h2>
+        <a href="{{ url_for('testing.list_test_cases', release_id=active_release.id) }}" class="btn btn-sm btn-outline-secondary">View Cases</a>
+      </div>
+      <div class="rg-card-body">
+        <div class="rg-chart-box"><canvas id="rgTestSuiteChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Breakdown by Test Suite</h2>
+      </div>
+      <div class="rg-table-wrap">
+        <table class="rg-table">
+          <thead>
+            <tr>
+              <th>Suite</th>
+              <th>Total</th>
+              <th>Passed</th>
+              <th>Failed</th>
+              <th>Pending</th>
+              <th>Blocked</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for suite_name, stats in summary.by_suite.items() %}
+            <tr>
+              <td class="fw-semibold text-capitalize">{{ suite_name }}</td>
+              <td class="rg-mono">{{ stats.total }}</td>
+              <td class="rg-mono" style="color: var(--rg-pine);">{{ stats.passed }}</td>
+              <td class="rg-mono" style="color: var(--rg-crimson);">{{ stats.failed }}</td>
+              <td class="rg-mono" style="color: var(--rg-amber);">{{ stats.pending }}</td>
+              <td class="rg-mono">{{ stats.blocked }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center py-4 text-muted">No suite execution data available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="rg-card p-4 text-center text-muted">No release selected.</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if summary %}
+<script>
+window.rgTestSummaryStats = {{ summary|tojson }};
+</script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/testing.js') }}"></script>
+{% endblock %}

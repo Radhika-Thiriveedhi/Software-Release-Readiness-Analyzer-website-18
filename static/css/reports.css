@@ -1,0 +1,33 @@
+/* Report preview paper layout and PDF archive styles */
+
+.rg-report-sheet {
+  background: #ffffff;
+  border: 1px solid var(--rg-border-strong);
+  border-radius: var(--rg-radius);
+  padding: 2.25rem;
+  max-width: 960px;
+  margin: 0 auto;
+  box-shadow: var(--rg-shadow);
+}
+
+.rg-report-header {
+  border-bottom: 2px solid var(--rg-rail-bg);
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.rg-report-section-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--rg-copper-hover);
+  border-bottom: 1px solid var(--rg-border);
+  padding-bottom: 0.35rem;
+  margin: 1.4rem 0 0.8rem;
+}

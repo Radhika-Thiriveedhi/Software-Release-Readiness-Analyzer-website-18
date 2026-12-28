@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Create Project — ReleaseGuard{% endblock %}
+{% block page_title %}Create Software Project{% endblock %}
+{% block page_subtitle %}Register a product or service for release gate governance{% endblock %}
+
+{% block content %}
+<div class="rg-card mx-auto" style="max-width: 720px;">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Project Registration</h2>
+    <a href="{{ url_for('projects.list_projects') }}" class="btn btn-sm btn-outline-secondary">Back to Projects</a>
+  </div>
+  <div class="rg-card-body">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="code">Project Code</label>
+          <input type="text" class="form-control rg-mono" id="code" name="code" placeholder="e.g. BILLING-API" required>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label" for="name">Project Name</label>
+          <input type="text" class="form-control" id="name" name="name" placeholder="e.g. Billing Invoicing Engine" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="owner">Engineering Owner</label>
+          <input type="text" class="form-control" id="owner" name="owner" placeholder="e.g. Priya Menon" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="environment">Target Environment</label>
+          <select class="form-select" id="environment" name="environment">
+            {% for env in environments %}
+            <option value="{{ env }}">{{ env }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="repository_url">Repository URL (optional)</label>
+          <input type="text" class="form-control" id="repository_url" name="repository_url" placeholder="https://git.internal.corp/org/repo">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="3" placeholder="Service scope, criticality, and release ownership notes..."></textarea>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Create Project</button>
+        <a href="{{ url_for('projects.list_projects') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

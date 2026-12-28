@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Configurable Gate Rules — ReleaseGuard{% endblock %}
+{% block page_title %}Custom Rule Builder &amp; Release Policies{% endblock %}
+{% block page_subtitle %}Configure weighted readiness rules and hard deployment blockers{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('rules.create_rule') }}" class="btn btn-sm btn-primary">+ Create Custom Rule</a>
+{% endblock %}
+
+{% block content %}
+<div class="rg-card">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Active &amp; Archived Release Rules ({{ rules|length }})</h2>
+  </div>
+  <div class="rg-table-wrap">
+    <table class="rg-table">
+      <thead>
+        <tr>
+          <th>Rule Name</th>
+          <th>Scope</th>
+          <th>Condition</th>
+          <th>Weight</th>
+          <th>Mode</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rule in rules %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ rule.name }}</div>
+            <div class="small text-muted">{{ rule.description or metrics_catalog.get(rule.metric, {}).get('label', rule.metric) }}</div>
+          </td>
+          <td>
+            {% if rule.release_id %}
+            <span class="rg-badge rg-badge-terracotta">{{ rule.project_code }} {{ rule.release_version }}</span>
+            {% else %}
+            <span class="rg-badge rg-badge-neutral">Global Default</span>
+            {% endif %}
+          </td>
+          <td class="rg-mono small">
+            {{ rule.metric }} <strong>{{ rule.operator }}</strong> {{ rule.threshold_value }}
+          </td>
+          <td class="rg-mono">{{ rule.weight }}%</td>
+          <td>
+            {% if rule.is_blocker %}
+            <span class="rg-badge rg-badge-blocked">Hard Blocker</span>
+            {% else %}
+            <span class="rg-badge rg-badge-risk">Warning</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="rg-badge {{ 'rg-badge-ready' if rule.is_active else 'rg-badge-neutral' }}">
+              {{ 'Active' if rule.is_active else 'Disabled' }}
+            </span>
+          </td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('rules.edit_rule', rule_id=rule.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <form method="post" action="{{ url_for('rules.toggle_rule', rule_id=rule.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Disable' if rule.is_active else 'Enable' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('rules.delete_rule', rule_id=rule.id) }}" class="d-inline" data-confirm="Delete rule {{ rule.name }}?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger">&times;</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

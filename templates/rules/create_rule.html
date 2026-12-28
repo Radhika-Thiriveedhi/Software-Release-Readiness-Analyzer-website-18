@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Create Release Rule — ReleaseGuard{% endblock %}
+{% block page_title %}Custom Rule Builder{% endblock %}
+{% block page_subtitle %}Define a new condition evaluated during every readiness check{% endblock %}
+
+{% block content %}
+<div class="rg-card mx-auto" style="max-width: 780px;">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Define Release Gate Rule</h2>
+    <a href="{{ url_for('rules.list_rules') }}" class="btn btn-sm btn-outline-secondary">Back to Rules</a>
+  </div>
+  <div class="rg-card-body">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-7">
+          <label class="form-label">Rule Name</label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Zero Failed Critical Tests" required>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Scope</label>
+          <select name="release_id" class="form-select">
+            <option value="">Global (All Releases)</option>
+            {% for r in releases %}
+            <option value="{{ r.id }}">{{ r.project_code }} {{ r.version }} override</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Metric Evaluated</label>
+          <select name="metric" id="rgRuleMetric" class="form-select" required>
+            {% for key, meta in metrics.items() %}
+            <option value="{{ key }}">{{ meta.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Operator</label>
+          <select name="operator" id="rgRuleOperator" class="form-select">
+            {% for op, label in operators.items() %}
+            <option value="{{ op }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Threshold</label>
+          <input type="number" step="0.1" name="threshold_value" id="rgRuleThreshold" class="form-control" value="100" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-select">
+            {% for cat in categories %}<option value="{{ cat }}">{{ cat|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Weight (%)</label>
+          <input type="number" step="0.5" min="1" max="100" name="weight" id="rgRuleWeight" class="form-control" value="10" required>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="rgRuleBlocker" name="is_blocker" checked>
+            <label class="form-check-label fw-semibold" for="rgRuleBlocker">Hard Blocker Rule</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Rule Description</label>
+          <textarea name="description" class="form-control" rows="2" placeholder="Explain the engineering policy behind this condition..."></textarea>
+        </div>
+      </div>
+
+      <div class="alert alert-info mt-3 small">
+        <strong>Live Rule Preview:</strong> <span id="rgRulePreviewText"></span>
+      </div>
+
+      <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Create Rule</button>
+        <a href="{{ url_for('rules.list_rules') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/rules.js') }}"></script>
+{% endblock %}

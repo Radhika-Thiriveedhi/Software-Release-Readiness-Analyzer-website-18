@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Projects — ReleaseGuard{% endblock %}
+{% block page_title %}Software Projects{% endblock %}
+{% block page_subtitle %}Manage engineering repositories and track release readiness across products{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('projects.create_project') }}" class="btn btn-sm btn-primary">+ Create Project</a>
+{% endblock %}
+
+{% block content %}
+<div class="rg-toolbar">
+  <input type="search" id="rgProjectSearch" class="form-control" style="max-width: 320px;" placeholder="Filter projects by code, name, or owner...">
+  <form action="{{ url_for('projects.import_projects') }}" method="post" enctype="multipart/form-data" class="d-flex align-items-center gap-2 flex-wrap">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="file" name="file" accept=".csv,.xlsx" class="form-control form-control-sm" style="max-width: 240px;" required>
+    <button type="submit" class="btn btn-sm btn-outline-secondary">Import Projects CSV</button>
+    <a href="{{ url_for('main.download_sample_csv', filename='sample_projects.csv') }}" class="small">Sample CSV</a>
+  </form>
+</div>
+
+<div class="rg-project-grid">
+  {% for project in projects %}
+  <div class="rg-project-card rg-project-card-item">
+    <div>
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="rg-project-code">{{ project.code }}</span>
+        <span class="rg-badge rg-badge-neutral">{{ project.environment }}</span>
+      </div>
+      <h2 class="h5 fw-bold mb-1">
+        <a href="{{ url_for('projects.project_details', project_id=project.id) }}" class="text-decoration-none" style="color: var(--rg-ink);">{{ project.name }}</a>
+      </h2>
+      <p class="text-muted small mb-3">{{ project.description or 'No project summary provided.' }}</p>
+    </div>
+
+    <div>
+      <div class="rg-project-metrics mb-3">
+        <div>
+          <div class="fw-bold rg-mono">{{ project.release_count or 0 }}</div>
+          <div class="small text-muted">Releases</div>
+        </div>
+        <div>
+          <div class="fw-bold rg-mono" style="color: var(--rg-pine);">{{ project.ready_count or 0 }}</div>
+          <div class="small text-muted">Ready</div>
+        </div>
+        <div>
+          <div class="fw-bold rg-mono" style="color: var(--rg-crimson);">{{ project.blocked_count or 0 }}</div>
+          <div class="small text-muted">Blocked</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center justify-content-between">
+        <span class="small text-muted">Owner: <strong>{{ project.owner }}</strong></span>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('releases.create_release', project_id=project.id) }}" class="btn btn-sm btn-outline-secondary">+ Release</a>
+          <a href="{{ url_for('projects.project_details', project_id=project.id) }}" class="btn btn-sm btn-outline-primary">Open</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="rg-card p-4 text-center text-muted">No projects found. Create your first project to begin tracking releases.</div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/projects.js') }}"></script>
+{% endblock %}

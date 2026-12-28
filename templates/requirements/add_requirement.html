@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Add Requirement — ReleaseGuard{% endblock %}
+{% block page_title %}Add Release Requirement{% endblock %}
+{% block page_subtitle %}Define mandatory functional, security, compliance, or performance criteria{% endblock %}
+
+{% block content %}
+<div class="rg-card mx-auto" style="max-width: 740px;">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">New Requirement</h2>
+    <a href="{{ url_for('requirements.list_requirements') }}" class="btn btn-sm btn-outline-secondary">Back to Requirements</a>
+  </div>
+  <div class="rg-card-body">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Release</label>
+          <select name="release_id" class="form-select" required>
+            {% for r in releases %}
+            <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Requirement Code</label>
+          <input type="text" name="req_code" class="form-control rg-mono" placeholder="REQ-210" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-select">
+            {% for cat in categories %}<option value="{{ cat }}">{{ cat|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Title</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. Zero-downtime schema migration verification" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Priority</label>
+          <select name="priority" class="form-select">
+            {% for p in priorities %}<option value="{{ p }}">{{ p|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            {% for st in statuses %}<option value="{{ st }}">{{ st|replace('_', ' ')|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Owner</label>
+          <input type="text" name="owner" class="form-control" value="Product Team">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="is_mandatory" name="is_mandatory" checked>
+            <label class="form-check-label" for="is_mandatory">Mandatory for release sign-off</label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="changed_flag" name="changed_flag">
+            <label class="form-check-label" for="changed_flag">Changed mid-cycle (requires impact re-check)</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Impact Notes (if changed)</label>
+          <input type="text" name="impact_notes" class="form-control" placeholder="Summarize which APIs or suites need re-testing">
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save Requirement</button>
+        <a href="{{ url_for('requirements.list_requirements') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

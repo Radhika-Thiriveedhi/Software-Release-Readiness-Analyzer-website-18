@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Upload Release Document — ReleaseGuard{% endblock %}
+{% block page_title %}Upload Release Document{% endblock %}
+{% block page_subtitle %}Attach runbooks, security sign-offs, QA summaries, or release notes{% endblock %}
+
+{% block content %}
+<div class="rg-card mx-auto" style="max-width: 720px;">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">{{ 'Attach File to ' ~ existing_doc.title if existing_doc else 'New Release Document' }}</h2>
+    <a href="{{ url_for('documents.list_documents') }}" class="btn btn-sm btn-outline-secondary">Back to Documents</a>
+  </div>
+  <div class="rg-card-body">
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if existing_doc %}
+      <input type="hidden" name="existing_doc_id" value="{{ existing_doc.id }}">
+      {% endif %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Release</label>
+          <select name="release_id" class="form-select" required>
+            {% for r in releases %}
+            <option value="{{ r.id }}" {% if (existing_doc and existing_doc.release_id == r.id) or (not existing_doc and active_release and active_release.id == r.id) %}selected{% endif %}>{{ r.project_code }} {{ r.version }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Document Type</label>
+          <select name="doc_type" class="form-select">
+            {% for code, label in doc_types %}
+            <option value="{{ code }}" {% if existing_doc and existing_doc.doc_type == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Document Title</label>
+          <input type="text" name="title" class="form-control" value="{{ existing_doc.title if existing_doc else '' }}" placeholder="e.g. QA Test Summary Report v2.0.0" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Upload Artifact (.pdf, .md, .txt, .docx, .csv, .xlsx)</label>
+          <input type="file" name="file" class="form-control" accept=".pdf,.txt,.md,.docx,.csv,.xlsx,.json">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            {% for st in doc_statuses %}
+            <option value="{{ st }}" {% if st == 'uploaded' %}selected{% endif %}>{{ st|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Uploaded By</label>
+          <input type="text" name="uploaded_by" class="form-control" value="Release Manager">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" class="form-control" rows="2">{{ existing_doc.notes if existing_doc else '' }}</textarea>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="required" name="required" {% if not existing_doc or existing_doc.required %}checked{% endif %}>
+            <label class="form-check-label" for="required">Mandatory for release approval</label>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save &amp; Upload</button>
+        <a href="{{ url_for('documents.list_documents') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

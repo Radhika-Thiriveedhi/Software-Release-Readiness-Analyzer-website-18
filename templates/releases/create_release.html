@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Create Release — ReleaseGuard{% endblock %}
+{% block page_title %}Create New Release{% endblock %}
+{% block page_subtitle %}Define a target version, cutover date, and standard documentation checklist{% endblock %}
+
+{% block content %}
+<div class="rg-card mx-auto" style="max-width: 760px;">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Release Candidate Setup</h2>
+    <a href="{{ url_for('releases.list_releases') }}" class="btn btn-sm btn-outline-secondary">Back to Releases</a>
+  </div>
+  <div class="rg-card-body">
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="project_id">Project</label>
+          <select class="form-select" id="project_id" name="project_id" required>
+            {% for p in projects %}
+            <option value="{{ p.id }}" {% if preselect_project == p.id %}selected{% endif %}>{{ p.code }} — {{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="version">Version</label>
+          <input type="text" class="form-control rg-mono" id="version" name="version" placeholder="e.g. 2.1.0" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="release_type">Release Type</label>
+          <select class="form-select" id="release_type" name="release_type">
+            {% for rt in release_types %}
+            <option value="{{ rt }}">{{ rt|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label" for="title">Release Title</label>
+          <input type="text" class="form-control" id="title" name="title" placeholder="e.g. Checkout Resilience & Webhook v2" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="target_date">Target Date</label>
+          <input type="date" class="form-control" id="target_date" name="target_date" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="environment">Environment</label>
+          <select class="form-select" id="environment" name="environment">
+            {% for env in environments %}
+            <option value="{{ env }}">{{ env }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="release_manager">Release Manager</label>
+          <input type="text" class="form-control" id="release_manager" name="release_manager" placeholder="e.g. Vikram Nair" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="notes">Release Notes / Scope Summary</label>
+          <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="seed_standard_docs" name="seed_standard_docs" checked>
+            <label class="form-check-label" for="seed_standard_docs">
+              Initialize standard mandatory document checklist (Release Notes, QA Report, Security Audit, Rollback Plan)
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Create Release</button>
+        <a href="{{ url_for('releases.list_releases') }}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

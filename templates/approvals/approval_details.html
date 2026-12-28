@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Approval Review — ReleaseGuard{% endblock %}
+{% block page_title %}Sign-Off Review — {{ approval.project_code }} {{ approval.release_version }}{% endblock %}
+{% block page_subtitle %}Reviewer: {{ approval.reviewer_name }} ({{ approval.reviewer_role }}){% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="rg-card mb-3">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Live Readiness Gate Check</h2>
+        <span class="rg-badge {{ live_analysis.decision|decision_badge }}">{{ live_analysis.decision }} ({{ live_analysis.readiness_score }}%)</span>
+      </div>
+      <div class="rg-card-body">
+        {% if live_analysis.decision == 'BLOCKED' %}
+        <div class="alert alert-danger">
+          <strong>Approval Guard Active:</strong> This release currently has {{ live_analysis.blocker_count }} active blocker(s). Final approval is locked until hard blockers are resolved. You may record <em>Changes Requested</em> or <em>Rejected</em>.
+        </div>
+        {% elif live_analysis.decision == 'AT_RISK' %}
+        <div class="alert alert-warning">
+          <strong>At-Risk Release:</strong> No hard blockers remain, but warnings exist. Confirm the checklist carefully before granting approval.
+        </div>
+        {% else %}
+        <div class="alert alert-success">
+          <strong>All Gates Passed:</strong> Release meets all active rules and is eligible for sign-off approval.
+        </div>
+        {% endif %}
+
+        {% if live_analysis.blockers %}
+        <h3 class="h6 fw-bold mt-3">Active Blockers</h3>
+        {% for blk in live_analysis.blockers %}
+        <div class="rg-blocker-item py-2">
+          <strong class="small">{{ blk.title }}</strong>
+          <div class="small text-muted">{{ blk.detail }}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Record Decision</h2>
+        <a href="{{ url_for('approvals.list_approvals') }}" class="btn btn-sm btn-outline-secondary">All Approvals</a>
+      </div>
+      <div class="rg-card-body">
+        <div class="mb-3 small">
+          Current Status: <span class="rg-badge {{ approval.decision|decision_badge }}">{{ approval.decision|replace('_', ' ') }}</span>
+        </div>
+        <form method="post" action="{{ url_for('approvals.submit_decision', approval_id=approval.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label">Decision</label>
+            <select name="decision" class="form-select">
+              {% for dec in decisions %}
+              <option value="{{ dec }}" {% if dec == approval.decision %}selected{% endif %}>{{ dec|replace('_', ' ')|title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Reviewer Comments</label>
+            <textarea name="comments" class="form-control" rows="3" required>{{ approval.comments }}</textarea>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="checklist_confirmed" name="checklist_confirmed" {% if approval.checklist_confirmed %}checked{% endif %}>
+            <label class="form-check-label small" for="checklist_confirmed">
+              I confirm requirements, test results, security checks, and rollback runbooks were reviewed.
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mb-2">Submit Sign-Off Decision</button>
+        </form>
+        <form method="post" action="{{ url_for('approvals.delete_approval', approval_id=approval.id) }}" data-confirm="Remove this approval task?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-outline-danger w-100">Delete Approval Task</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

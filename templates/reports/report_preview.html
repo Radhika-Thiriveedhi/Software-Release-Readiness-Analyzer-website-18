@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Audit Report Preview {{ release.version }} — ReleaseGuard{% endblock %}
+{% block page_title %}Release Audit Report Preview{% endblock %}
+{% block page_subtitle %}{{ release.project_name }} · {{ release.version }}{% endblock %}
+
+{% block topbar_actions %}
+<button type="button" onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print View</button>
+<form method="post" action="{{ url_for('reports.generate_pdf', release_id=release.id) }}" class="d-inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-sm btn-primary">Download PDF</button>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="rg-report-sheet">
+  <div class="rg-report-header">
+    <div>
+      <div class="small text-uppercase fw-bold" style="color: var(--rg-copper-hover); letter-spacing: 0.08em;">ReleaseGuard Governance Audit</div>
+      <h2 class="rg-serif h2 fw-bold mb-1">{{ release.project_name }} ({{ release.version }})</h2>
+      <div class="small text-muted">{{ release.title }} &middot; Environment: {{ release.environment }} &middot; Target: {{ release.target_date|format_date }}</div>
+    </div>
+    <div class="text-end">
+      <div class="rg-serif display-5 fw-bold">{{ analysis.readiness_score }}%</div>
+      <span class="rg-badge {{ analysis.decision|decision_badge }}">{{ analysis.decision }}</span>
+      <span class="rg-badge {{ analysis.risk_level|risk_badge }}">Risk: {{ analysis.risk_level }}</span>
+    </div>
+  </div>
+
+  <div class="rg-report-section-title">1. Domain Summary</div>
+  <div class="row g-2 mb-3 small">
+    <div class="col-md-3"><strong>Requirements:</strong> {{ analysis.requirements_summary.mandatory_verified }}/{{ analysis.requirements_summary.mandatory_total }} ({{ analysis.requirements_summary.mandatory_completion_rate }}%)</div>
+    <div class="col-md-3"><strong>Tests Passed:</strong> {{ analysis.tests_summary.passed }}/{{ analysis.tests_summary.active_total }} ({{ analysis.tests_summary.pass_rate }}%)</div>
+    <div class="col-md-3"><strong>Critical / High Bugs:</strong> {{ analysis.bugs_summary.open_critical }} / {{ analysis.bugs_summary.open_high }}</div>
+    <div class="col-md-3"><strong>Mandatory Docs:</strong> {{ analysis.docs_summary.present_required_count }}/{{ analysis.docs_summary.required_total }}</div>
+  </div>
+
+  <div class="rg-report-section-title">2. Release Gate Rules</div>
+  <table class="rg-table mb-3">
+    <thead>
+      <tr><th>Rule</th><th>Actual</th><th>Target</th><th>Weight</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for r in analysis.rule_results %}
+      <tr>
+        <td>{{ r.name }}</td>
+        <td class="rg-mono">{{ r.actual_value }}{{ r.unit }}</td>
+        <td class="rg-mono">{{ r.operator }} {{ r.threshold_value }}{{ r.unit }}</td>
+        <td class="rg-mono">{{ r.weight }}%</td>
+        <td><span class="rg-badge {{ 'rg-badge-ready' if r.passed else 'rg-badge-blocked' }}">{{ 'PASS' if r.passed else 'FAIL' }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="rg-report-section-title">3. Active Blockers &amp; Recommendations</div>
+  {% for b in analysis.blockers %}
+  <div class="rg-blocker-item py-2"><strong>{{ b.title }}</strong> — {{ b.detail }}</div>
+  {% else %}
+  <p class="small text-muted">No hard release blockers active.</p>
+  {% endfor %}
+
+  {% for rec in analysis.recommendations %}
+  <div class="small mb-1"><strong>[{{ rec.priority }}]</strong> {{ rec.action }} <span class="text-muted">({{ rec.owner }})</span></div>
+  {% endfor %}
+
+  <div class="rg-report-section-title">4. Approval Trail</div>
+  <table class="rg-table">
+    <thead><tr><th>Reviewer</th><th>Role</th><th>Decision</th><th>Comments</th></tr></thead>
+    <tbody>
+      {% for ap in approvals %}
+      <tr>
+        <td>{{ ap.reviewer_name }}</td>
+        <td>{{ ap.reviewer_role }}</td>
+        <td><span class="rg-badge {{ ap.decision|decision_badge }}">{{ ap.decision }}</span></td>
+        <td class="small">{{ ap.comments or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="text-muted small">No stakeholder approvals recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

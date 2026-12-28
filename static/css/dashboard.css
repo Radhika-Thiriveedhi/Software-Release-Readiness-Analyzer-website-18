@@ -1,0 +1,100 @@
+/* Dashboard KPI cards, charts grid, and activity stream */
+
+.rg-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.rg-kpi-card {
+  background: var(--rg-surface);
+  border: 1px solid var(--rg-border);
+  border-radius: var(--rg-radius);
+  padding: 1.1rem 1.2rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--rg-shadow-sm);
+}
+
+.rg-kpi-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--rg-taupe);
+}
+
+.rg-kpi-card.kpi-copper::before { background-color: var(--rg-copper); }
+.rg-kpi-card.kpi-pine::before { background-color: var(--rg-pine); }
+.rg-kpi-card.kpi-amber::before { background-color: var(--rg-amber); }
+.rg-kpi-card.kpi-crimson::before { background-color: var(--rg-crimson); }
+
+.rg-kpi-label {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--rg-ink-muted);
+}
+
+.rg-kpi-value {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--rg-ink);
+  margin: 0.35rem 0 0.25rem;
+}
+
+.rg-kpi-sub {
+  font-size: 0.79rem;
+  color: var(--rg-ink-secondary);
+}
+
+.rg-chart-box {
+  position: relative;
+  height: 270px;
+  width: 100%;
+}
+
+.rg-activity-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 0.78rem 0;
+  border-bottom: 1px solid var(--rg-border);
+}
+
+.rg-activity-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.rg-hero-band {
+  background: linear-gradient(135deg, #211d19 0%, #342b23 100%);
+  color: #f6f3ec;
+  border-radius: var(--rg-radius-lg);
+  padding: 1.85rem 2rem;
+  border: 1px solid #40362d;
+}
+
+.rg-hero-band .rg-hero-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #e9b49d;
+  margin-bottom: 0.5rem;
+}
+
+.rg-hero-band h1 {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 2.15rem;
+  font-weight: 600;
+  line-height: 1.18;
+  margin-bottom: 0.6rem;
+}

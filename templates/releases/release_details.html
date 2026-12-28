@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}{{ release.project_code }} {{ release.version }} — ReleaseGuard{% endblock %}
+{% block page_title %}{{ release.project_name }} · {{ release.version }}{% endblock %}
+{% block page_subtitle %}{{ release.title }} — Target {{ release.target_date|format_date }} ({{ release.target_date|due_label }}){% endblock %}
+
+{% block topbar_actions %}
+<form method="post" action="{{ url_for('analysis.run_analysis', release_id=release.id) }}" class="d-inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-sm btn-primary">Run Readiness Check</button>
+</form>
+<a href="{{ url_for('reports.report_preview', release_id=release.id) }}" class="btn btn-sm btn-outline-secondary">Audit Report</a>
+{% endblock %}
+
+{% block content %}
+<div class="rg-release-banner mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="rg-score-dial decision-{{ analysis.decision|lower }}" style="width: 104px; height: 104px; border-width: 7px;">
+      <div class="rg-score-number" style="font-size: 1.65rem;">{{ analysis.readiness_score }}%</div>
+      <div class="rg-score-caption">Readiness</div>
+    </div>
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+        <span class="rg-version-pill">{{ release.version }}</span>
+        <span class="rg-badge {{ analysis.decision|decision_badge }}">{{ analysis.decision }}</span>
+        <span class="rg-badge {{ analysis.risk_level|risk_badge }}">Risk: {{ analysis.risk_level }}</span>
+        <span class="rg-badge rg-badge-neutral">Workflow: {{ release.status|replace('_', ' ')|upper }}</span>
+      </div>
+      <div class="small text-muted">
+        Release Manager: <strong>{{ release.release_manager }}</strong> &middot; Environment: <strong>{{ release.environment }}</strong> &middot;
+        Blockers: <strong>{{ analysis.blocker_count }}</strong>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('requirements.list_requirements', release_id=release.id) }}" class="btn btn-sm btn-outline-secondary">Requirements</a>
+    <a href="{{ url_for('testing.list_test_cases', release_id=release.id) }}" class="btn btn-sm btn-outline-secondary">Tests</a>
+    <a href="{{ url_for('bugs.list_bugs', release_id=release.id) }}" class="btn btn-sm btn-outline-secondary">Bugs</a>
+    <a href="{{ url_for('documents.list_documents', release_id=release.id) }}" class="btn btn-sm btn-outline-secondary">Docs</a>
+    <a href="{{ url_for('releases.release_overview', release_id=release.id) }}" class="btn btn-sm btn-outline-primary">Timeline Overview</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="rg-card p-3">
+      <div class="small text-muted text-uppercase fw-bold">Requirements</div>
+      <div class="fs-4 rg-serif fw-bold mt-1">{{ analysis.requirements_summary.mandatory_completion_rate }}%</div>
+      <div class="small text-muted">{{ analysis.requirements_summary.mandatory_verified }}/{{ analysis.requirements_summary.mandatory_total }} mandatory verified</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="rg-card p-3">
+      <div class="small text-muted text-uppercase fw-bold">Test Pass Rate</div>
+      <div class="fs-4 rg-serif fw-bold mt-1">{{ analysis.tests_summary.pass_rate }}%</div>
+      <div class="small text-muted">{{ analysis.tests_summary.execution_rate }}% executed ({{ analysis.tests_summary.failed_count }} failed)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="rg-card p-3">
+      <div class="small text-muted text-uppercase fw-bold">Open Defects</div>
+      <div class="fs-4 rg-serif fw-bold mt-1">{{ analysis.bugs_summary.open_critical }} <span class="fs-6 text-muted">crit</span> / {{ analysis.bugs_summary.open_high }} <span class="fs-6 text-muted">high</span></div>
+      <div class="small text-muted">{{ analysis.bugs_summary.open_total }} total unresolved</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="rg-card p-3">
+      <div class="small text-muted text-uppercase fw-bold">Mandatory Docs</div>
+      <div class="fs-4 rg-serif fw-bold mt-1">{{ analysis.docs_summary.required_completion_rate }}%</div>
+      <div class="small text-muted">{{ analysis.docs_summary.missing_required_count }} missing doc(s)</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="rg-card mb-3">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Upstream Services &amp; Migration Dependencies</h2>
+        <span class="rg-badge rg-badge-neutral">{{ dependencies|length }} item(s)</span>
+      </div>
+      <div class="rg-card-body">
+        <div class="rg-table-wrap mb-3">
+          <table class="rg-table">
+            <thead>
+              <tr>
+                <th>Dependency</th>
+                <th>Type / Ver</th>
+                <th>Owner</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for dep in dependencies %}
+              <tr>
+                <td class="fw-semibold">{{ dep.dependency_name }}</td>
+                <td><span class="rg-mono small">{{ dep.dependency_type }} {{ dep.required_version }}</span></td>
+                <td>{{ dep.owner }}</td>
+                <td><span class="rg-badge {{ dep.status|status_badge }}">{{ dep.status }}</span></td>
+                <td class="text-end text-nowrap">
+                  <form method="post" action="{{ url_for('releases.update_dependency_status', release_id=release.id, dep_id=dep.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="{{ 'pending' if dep.status == 'ready' else 'ready' }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ 'Mark Pending' if dep.status == 'ready' else 'Mark Ready' }}</button>
+                  </form>
+                  <form method="post" action="{{ url_for('releases.delete_dependency', release_id=release.id, dep_id=dep.id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">&times;</button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No external dependencies logged for this release.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <form method="post" action="{{ url_for('releases.add_dependency', release_id=release.id) }}" class="row g-2 border-top pt-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-md-4"><input type="text" name="dependency_name" class="form-control form-control-sm" placeholder="Dependency name" required></div>
+          <div class="col-md-2">
+            <select name="dependency_type" class="form-select form-select-sm">
+              {% for dt in dependency_types %}<option value="{{ dt }}">{{ dt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2"><input type="text" name="required_version" class="form-control form-control-sm" placeholder="v2.1"></div>
+          <div class="col-md-2">
+            <select name="status" class="form-select form-select-sm">
+              {% for ds in dependency_statuses %}<option value="{{ ds }}">{{ ds }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-2"><button type="submit" class="btn btn-sm btn-primary w-100">Add Dep</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Stakeholder Approvals</h2>
+        <a href="{{ url_for('approvals.list_approvals', release_id=release.id) }}" class="btn btn-sm btn-outline-secondary">Approval Workflow</a>
+      </div>
+      <div class="rg-card-body">
+        {% for ap in approvals %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <div>
+            <strong>{{ ap.reviewer_name }}</strong> <span class="small text-muted">({{ ap.reviewer_role }})</span>
+            <div class="small text-muted">{{ ap.comments or 'No remarks yet.' }}</div>
+          </div>
+          <div class="text-end">
+            <span class="rg-badge {{ ap.decision|decision_badge }}">{{ ap.decision }}</span>
+            <a href="{{ url_for('approvals.approval_details', approval_id=ap.id) }}" class="btn btn-sm btn-outline-secondary ms-1">Inspect</a>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No approvals requested yet. Visit the Approvals tab to assign sign-offs.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="rg-card">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Update Release Settings</h2>
+      </div>
+      <div class="rg-card-body">
+        <form method="post" action="{{ url_for('releases.edit_release', release_id=release.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label">Version</label>
+              <input type="text" class="form-control form-control-sm rg-mono" name="version" value="{{ release.version }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Target Date</label>
+              <input type="date" class="form-control form-control-sm" name="target_date" value="{{ release.target_date }}" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Title</label>
+              <input type="text" class="form-control form-control-sm" name="title" value="{{ release.title }}" required>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Type</label>
+              <select class="form-select form-select-sm" name="release_type">
+                {% for rt in release_types %}<option value="{{ rt }}" {% if rt == release.release_type %}selected{% endif %}>{{ rt }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Environment</label>
+              <select class="form-select form-select-sm" name="environment">
+                {% for env in environments %}<option value="{{ env }}" {% if env == release.environment %}selected{% endif %}>{{ env }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label">Status</label>
+              <select class="form-select form-select-sm" name="status">
+                {% for st in statuses %}<option value="{{ st }}" {% if st == release.status %}selected{% endif %}>{{ st }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Release Manager</label>
+              <input type="text" class="form-control form-control-sm" name="release_manager" value="{{ release.release_manager }}" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Notes</label>
+              <textarea class="form-control form-control-sm" name="notes" rows="2">{{ release.notes }}</textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-sm btn-primary w-100 mt-3 mb-2">Save Release Updates</button>
+        </form>
+        <form method="post" action="{{ url_for('releases.delete_release', release_id=release.id) }}" data-confirm="Delete release {{ release.version }} permanently?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-outline-danger w-100">Delete Release</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+/* Projects grid and project detail panels */
+
+.rg-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.15rem;
+}
+
+.rg-project-card {
+  background: var(--rg-surface);
+  border: 1px solid var(--rg-border);
+  border-radius: var(--rg-radius);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rg-project-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--rg-shadow);
+  border-color: var(--rg-border-strong);
+}
+
+.rg-project-code {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: var(--rg-surface-inset);
+  color: var(--rg-ink-secondary);
+  padding: 0.2rem 0.5rem;
+  border-radius: 5px;
+  border: 1px solid var(--rg-border);
+}
+
+.rg-project-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  background: var(--rg-surface-muted);
+  border: 1px solid var(--rg-border);
+  border-radius: var(--rg-radius-sm);
+  padding: 0.65rem;
+  text-align: center;
+}

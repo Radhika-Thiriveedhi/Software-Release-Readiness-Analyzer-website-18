@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Release Overview {{ release.version }} — ReleaseGuard{% endblock %}
+{% block page_title %}{{ release.project_code }} {{ release.version }} — Readiness Timeline{% endblock %}
+{% block page_subtitle %}Score progression over multiple gate checks and condition summary{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Current Readiness Gate</h2>
+        <a href="{{ url_for('releases.release_details', release_id=release.id) }}" class="btn btn-sm btn-outline-secondary">Back to Details</a>
+      </div>
+      <div class="rg-card-body">
+        <div class="rg-score-panel mb-3">
+          <div class="rg-score-dial decision-{{ analysis.decision|lower }}">
+            <div class="rg-score-number">{{ analysis.readiness_score }}%</div>
+            <div class="rg-score-caption">{{ analysis.decision }}</div>
+          </div>
+          <div>
+            <div class="h5 fw-bold mb-1">{{ release.title }}</div>
+            <div class="small text-muted mb-2">Target {{ release.target_date|format_date }} &middot; {{ release.environment }}</div>
+            <span class="rg-badge {{ analysis.risk_level|risk_badge }}">Risk: {{ analysis.risk_level }} ({{ analysis.risk_score }}/100)</span>
+          </div>
+        </div>
+        <h3 class="h6 fw-bold mt-3">Recommended Next Actions</h3>
+        {% for rec in analysis.recommendations[:4] %}
+        <div class="rg-rec-item py-2">
+          <span class="rg-badge rg-badge-terracotta me-1">{{ rec.priority }}</span>
+          <span class="small">{{ rec.action }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="rg-card h-100">
+      <div class="rg-card-header">
+        <h2 class="rg-card-title">Readiness History Progression</h2>
+      </div>
+      <div class="rg-card-body">
+        <div class="rg-chart-box"><canvas id="rgReleaseHistoryChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rg-card">
+  <div class="rg-card-header">
+    <h2 class="rg-card-title">Evaluation Run Log</h2>
+  </div>
+  <div class="rg-table-wrap">
+    <table class="rg-table">
+      <thead>
+        <tr>
+          <th>Recorded At</th>
+          <th>Readiness Score</th>
+          <th>Decision</th>
+          <th>Risk Level</th>
+          <th>Blockers</th>
+          <th>Open Critical Bugs</th>
+          <th>Test Pass Rate</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in history %}
+        <tr>
+          <td class="rg-mono small">{{ row.recorded_at|format_ts }}</td>
+          <td><strong class="rg-mono">{{ row.readiness_score }}%</strong></td>
+          <td><span class="rg-badge {{ row.decision|decision_badge }}">{{ row.decision }}</span></td>
+          <td><span class="rg-badge {{ row.risk_level|risk_badge }}">{{ row.risk_level }}</span></td>
+          <td class="rg-mono">{{ row.blocker_count }}</td>
+          <td class="rg-mono">{{ row.open_critical_bugs }}</td>
+          <td class="rg-mono">{{ row.test_pass_rate }}%</td>
+          <td class="small text-muted">{{ row.notes or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">No recorded runs yet. Click "Run Readiness Check" to log history.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.rgReleaseHistoryData = [
+  {% for row in history|reverse %}
+  { label: {{ row.recorded_at[:16]|tojson }}, score: {{ row.readiness_score }} }{% if not loop.last %},{% endif %}
+  {% endfor %}
+];
+</script>
+<script src="{{ url_for('static', filename='js/releases.js') }}"></script>
+{% endblock %}
