@@ -1,0 +1,3 @@
+# Release Gate & Bottleneck Analytics
+
+`analyzer/gate_analytics.py` weights blockers (`critical=30`, `high=15`, `medium=6`, `low=2`) into a `0..100` deployment pressure index and ranks domain deficits.
