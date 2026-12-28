@@ -23,3 +23,14 @@ def test_history_and_bug_model(app_factory):
         assert isinstance(release_model.list_analysis_history(conn, release_id=None), list)
         bid = bug_model.create_bug(conn, 1, "BUG-991", "Memory leak on pool close")
         assert bid > 0
+
+
+def test_seed_demo_idempotent(app_factory):
+    from services.project_service import list_projects, seed_demo_if_empty
+
+    app = app_factory("idem", seed_data=True)
+    with app.app_context():
+        conn = get_db()
+        first = len(list_projects(conn))
+        seed_demo_if_empty(conn)
+        assert len(list_projects(conn)) == first
