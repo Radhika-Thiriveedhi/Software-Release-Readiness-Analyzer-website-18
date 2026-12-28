@@ -42,6 +42,7 @@ def resolve_release_context(
 def register_blueprints(app: Flask) -> None:
     """Register all feature blueprints with the Flask application."""
     from routes.analysis_routes import analysis_bp
+    from routes.api_routes import api_bp
     from routes.approval_routes import approval_bp
     from routes.bug_routes import bug_bp
     from routes.dashboard_routes import dashboard_bp
@@ -66,3 +67,4 @@ def register_blueprints(app: Flask) -> None:
     app.register_blueprint(approval_bp)
     app.register_blueprint(rule_bp)
     app.register_blueprint(report_bp)
+    app.register_blueprint(api_bp)
