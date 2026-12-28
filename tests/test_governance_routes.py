@@ -34,3 +34,7 @@ def test_upload_markdown_document(app_factory):
     assert client.get("/documents/upload").status_code == 200
     resp = client.post("/documents/upload", data={"release_id": "1", "doc_type": "rollback_plan", "title": "Rollback SOP", "status": "approved", "file": (io.BytesIO(b"# Rollback steps"), "rollback.md")}, content_type="multipart/form-data", follow_redirects=True)
     assert resp.status_code == 200 and b"Rollback SOP" in resp.data
+
+
+def test_missing_report_preview_redirects(app_factory):
+    assert app_factory("rep404", seed_data=False).test_client().get("/reports/9999/preview", follow_redirects=True).status_code == 200
