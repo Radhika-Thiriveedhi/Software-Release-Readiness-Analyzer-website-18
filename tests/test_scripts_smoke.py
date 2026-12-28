@@ -22,3 +22,7 @@ def test_ci_workflow_exists():
 
     wf = Path(__file__).resolve().parent.parent / ".github/workflows/ci.yml"
     assert wf.is_file() and "pytest -q" in wf.read_text(encoding="utf-8")
+
+
+def test_quality_report_exact_zero_dict():
+    assert collect_quality_report() == {"issues": [], "code_dupes": 0, "html_dupes": 0}
