@@ -58,3 +58,11 @@ def test_gate_analytics_security_headers(app_factory):
 def test_pressure_bands_moderate_elevated():
     assert compute_blocker_pressure_index([{"severity": "high"}])["pressure_band"] == "Moderate"
     assert compute_blocker_pressure_index([{"severity": "high"}, {"severity": "high"}])["pressure_band"] == "Elevated"
+
+
+def test_portfolio_mixed_clear_count():
+    out = summarize_portfolio_gate_analytics([
+        {"pressure": {"blocker_count": 0, "pressure_index": 0.0}},
+        {"pressure": {"blocker_count": 2, "pressure_index": 45.0}},
+    ])
+    assert out["evaluated_releases"] == 2 and out["clear_releases"] == 1 and out["average_pressure"] == 22.5
