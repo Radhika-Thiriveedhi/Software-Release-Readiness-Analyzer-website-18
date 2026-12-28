@@ -11,6 +11,16 @@ from utils.constants import RELEASE_ENVIRONMENTS
 project_bp = Blueprint("projects", __name__, url_prefix="/projects")
 
 
+def _extract_project_form_fields(form) -> dict[str, str]:
+    return {
+        "name": form.get("name", ""),
+        "description": form.get("description", ""),
+        "owner": form.get("owner", ""),
+        "repository_url": form.get("repository_url", ""),
+        "environment": form.get("environment", "Production"),
+    }
+
+
 @project_bp.route("/")
 def list_projects():
     """Display all software projects and release rollups."""
@@ -24,15 +34,7 @@ def create_project():
     """Create a new software project."""
     conn = get_db()
     if request.method == "POST":
-        ok, msg, project_id = project_service.create_project(
-            conn,
-            code=request.form.get("code", ""),
-            name=request.form.get("name", ""),
-            description=request.form.get("description", ""),
-            owner=request.form.get("owner", ""),
-            repository_url=request.form.get("repository_url", ""),
-            environment=request.form.get("environment", "Production"),
-        )
+        ok, msg, project_id = project_service.create_project(conn, code=request.form.get("code", ""), **_extract_project_form_fields(request.form))
         flash(msg, "success" if ok else "danger")
         if ok and project_id:
             return redirect(url_for("projects.project_details", project_id=project_id))
@@ -61,15 +63,7 @@ def project_details(project_id: int):
 def edit_project(project_id: int):
     """Update project metadata."""
     conn = get_db()
-    ok, msg = project_service.update_project(
-        conn,
-        project_id=project_id,
-        name=request.form.get("name", ""),
-        description=request.form.get("description", ""),
-        owner=request.form.get("owner", ""),
-        repository_url=request.form.get("repository_url", ""),
-        environment=request.form.get("environment", "Production"),
-    )
+    ok, msg = project_service.update_project(conn, project_id=project_id, **_extract_project_form_fields(request.form))
     flash(msg, "success" if ok else "danger")
     return redirect(url_for("projects.project_details", project_id=project_id))
 

@@ -73,15 +73,22 @@ def create_release():
     )
 
 
-@release_bp.route("/<int:release_id>")
-def release_details(release_id: int):
-    """Display release details, readiness snapshot, dependencies, and quick actions."""
+def _load_release_page_overview(release_id: int):
     conn = get_db()
     overview = release_service.get_release_overview(conn, release_id)
     if not overview:
         flash("Release not found.", "warning")
-        return redirect(url_for("releases.list_releases"))
+        return None, redirect(url_for("releases.list_releases"))
     session["active_release_id"] = release_id
+    return overview, None
+
+
+@release_bp.route("/<int:release_id>")
+def release_details(release_id: int):
+    """Display release details, readiness snapshot, dependencies, and quick actions."""
+    overview, err_resp = _load_release_page_overview(release_id)
+    if err_resp is not None:
+        return err_resp
     return render_template(
         "releases/release_details.html",
         overview=overview,
@@ -101,12 +108,9 @@ def release_details(release_id: int):
 @release_bp.route("/<int:release_id>/overview")
 def release_overview(release_id: int):
     """Display condensed readiness overview & score history timeline for a release."""
-    conn = get_db()
-    overview = release_service.get_release_overview(conn, release_id)
-    if not overview:
-        flash("Release not found.", "warning")
-        return redirect(url_for("releases.list_releases"))
-    session["active_release_id"] = release_id
+    overview, err_resp = _load_release_page_overview(release_id)
+    if err_resp is not None:
+        return err_resp
     return render_template(
         "releases/release_overview.html",
         overview=overview,

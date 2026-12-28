@@ -6,22 +6,7 @@ import sqlite3
 from typing import Any, Dict, List, Optional
 
 
-def create_bug(
-    conn: sqlite3.Connection,
-    release_id: int,
-    bug_code: str,
-    title: str,
-    description: str = "",
-    severity: str = "medium",
-    priority: str = "p2",
-    status: str = "open",
-    component: str = "Core",
-    assignee: str = "Unassigned",
-    reported_by: str = "QA Engineer",
-    requirement_id: Optional[int] = None,
-    test_case_id: Optional[int] = None,
-    resolved_at: str = "",
-) -> int:
+def create_bug(conn: sqlite3.Connection, release_id: int, bug_code: str, title: str, description: str = "", severity: str = "medium", priority: str = "p2", status: str = "open", component: str = "Core", assignee: str = "Unassigned", reported_by: str = "QA Engineer", requirement_id: Optional[int] = None, test_case_id: Optional[int] = None, resolved_at: str = "") -> int:
     """Insert a bug record."""
     cur = conn.execute(
         """
