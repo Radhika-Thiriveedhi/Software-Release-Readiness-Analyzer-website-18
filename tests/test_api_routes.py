@@ -43,3 +43,8 @@ def test_api_empty_workspace_counts(app_factory):
     c = app_factory("apiemp", seed_data=False).test_client()
     assert c.get("/api/projects").get_json()["count"] == 0
     assert c.get("/api/releases").get_json()["count"] == 0
+
+
+def test_api_diagnostics_empty_safe(app_factory):
+    d = app_factory("demp", seed_data=False).test_client().get("/api/diagnostics").get_json()
+    assert d["ok"] is True and d["portfolio_status"]["blocked_count"] == 0
