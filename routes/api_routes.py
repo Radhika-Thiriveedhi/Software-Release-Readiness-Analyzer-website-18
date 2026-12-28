@@ -73,3 +73,23 @@ def api_release_readiness(release_id: int):
             "blockers": report["blockers"],
         }
     )
+
+
+@api_bp.route("/diagnostics")
+def api_diagnostics():
+    """Expose gate configuration thresholds and aggregate blocker posture."""
+    from analyzer.diagnostics import summarize_gate_configuration
+
+    conn = get_db()
+    dash = release_service.get_dashboard_summary(conn)
+    return jsonify(
+        {
+            "ok": True,
+            "gate_config": summarize_gate_configuration(current_app.config),
+            "portfolio_status": {
+                "ready_count": dash.get("ready_count", 0),
+                "at_risk_count": dash.get("at_risk_count", 0),
+                "blocked_count": dash.get("blocked_count", 0),
+            },
+        }
+    )
