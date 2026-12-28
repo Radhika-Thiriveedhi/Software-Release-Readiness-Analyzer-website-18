@@ -65,3 +65,14 @@ def test_bug_import_missing_cols_raises(app_factory):
     with app.app_context():
         with pytest.raises(ValueError):
             bug_service.import_bugs_from_file(get_db(), 1, io.BytesIO(b"wrong,col\n1,2\n"), "bad.csv")
+
+
+def test_test_import_missing_cols_raises(app_factory):
+    import io, pytest
+    from database.db import get_db
+    from services import test_service
+
+    app = app_factory("badcolt", seed_data=True)
+    with app.app_context():
+        with pytest.raises(ValueError):
+            test_service.import_tests_from_file(get_db(), 1, io.BytesIO(b"wrong,col\n1,2\n"), "bad.csv")
