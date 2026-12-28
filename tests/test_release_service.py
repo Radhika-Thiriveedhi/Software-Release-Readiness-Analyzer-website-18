@@ -65,3 +65,11 @@ def test_dashboard_summary_counts(tmp_path: Path):
         assert dash["at_risk_releases"] >= 1
     finally:
         conn.close()
+
+
+def test_missing_release_overview_none(tmp_path):
+    conn = _setup_conn(tmp_path)
+    try:
+        assert release_service.get_release_overview(conn, 9999) is None
+    finally:
+        conn.close()

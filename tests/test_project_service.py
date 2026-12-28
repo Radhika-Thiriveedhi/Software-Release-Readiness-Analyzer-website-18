@@ -69,3 +69,15 @@ def test_import_projects_csv(tmp_path: Path):
         assert len(project_service.list_projects(conn)) == 2
     finally:
         conn.close()
+
+
+def test_missing_project_returns_none(tmp_path):
+    from database.db import get_connection, init_db
+    from services import project_service
+
+    init_db(tmp_path / "p.db")
+    conn = get_connection(tmp_path / "p.db")
+    try:
+        assert project_service.get_project_with_releases(conn, 9999) is None
+    finally:
+        conn.close()
