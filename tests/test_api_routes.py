@@ -23,3 +23,17 @@ def test_main_and_dashboard_pages(app_factory):
     for seeded in (False, True):
         c = app_factory(f"dash_{seeded}", seed_data=seeded).test_client()
         assert c.get("/").status_code == 200 and c.get("/dashboard").status_code == 200
+
+
+def test_api_releases_environment_filter(app_factory):
+    client = app_factory("apienvf", seed_data=True).test_client()
+    none_res = client.get("/api/releases?environment=staging_nonexistent").get_json()
+    assert none_res["ok"] is True and none_res["count"] == 0
+
+
+def test_api_security_headers(app_factory):
+    client = app_factory("apihdr", seed_data=True).test_client()
+    for p in ("/api/health", "/api/projects", "/api/releases", "/api/diagnostics"):
+        r = client.get(p)
+        assert r.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+        assert r.headers.get("X-Content-Type-Options") == "nosniff"
