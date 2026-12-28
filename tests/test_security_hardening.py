@@ -48,3 +48,7 @@ def test_csv_formula_escaping_and_strong_secret():
         assert sanitize_csv_cell(bad).startswith("'")
     assert sanitize_csv_cell("REQ-01") == "REQ-01"
     assert audit_runtime_config({"SECRET_KEY": "r" * 32, "WTF_CSRF_ENABLED": True, "SESSION_COOKIE_HTTPONLY": True, "MAX_CONTENT_LENGTH": 16777216})["weak_secret_warning"] is False
+
+
+def test_404_error_template_renders(app_factory):
+    assert app_factory("e404", seed_data=False).test_client().get("/nonexistent-rg-route").status_code == 404
