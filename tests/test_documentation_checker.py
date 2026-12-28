@@ -19,3 +19,17 @@ def test_missing_and_present_required_documents():
     assert res["missing_required_count"] == 2
     assert res["required_completion_rate"] == 50.0
     assert res["all_required_present"] is False
+
+
+def test_doc_checker_missing_flagged():
+    from analyzer.documentation_checker import check_documentation
+
+    out = check_documentation([{"id": 1, "is_required": 1, "status": "missing", "doc_type": "qa_report"}])
+    assert out["missing_required_count"] == 1
+
+
+def test_doc_checker_approved_clean():
+    from analyzer.documentation_checker import check_documentation
+
+    out = check_documentation([{"id": 1, "is_required": 1, "status": "approved", "doc_type": "qa_report"}])
+    assert out["missing_required_count"] == 0
