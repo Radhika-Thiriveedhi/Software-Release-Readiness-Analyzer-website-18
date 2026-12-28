@@ -53,3 +53,8 @@ def test_gate_analytics_security_headers(app_factory):
     resp = app_factory("gthdr", seed_data=False).test_client().get("/api/analytics/gates")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_pressure_bands_moderate_elevated():
+    assert compute_blocker_pressure_index([{"severity": "high"}])["pressure_band"] == "Moderate"
+    assert compute_blocker_pressure_index([{"severity": "high"}, {"severity": "high"}])["pressure_band"] == "Elevated"
