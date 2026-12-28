@@ -43,3 +43,10 @@ def test_list_generated_reports_sorted(app_factory, tmp_path):
         report_service.generate_pdf_report(get_db(), 1, out_dir)
         listed = report_service.list_generated_reports(out_dir)
         assert len(listed) == 1 and listed[0]["filename"].endswith(".pdf")
+
+
+def test_pdf_generation_second_release(app_factory, tmp_path):
+    app = app_factory("pdf2", seed_data=True)
+    with app.app_context():
+        pdf = report_service.generate_pdf_report(get_db(), 2, tmp_path / "pdf2")
+        assert verify_export_artifact(pdf)["valid"] is True
