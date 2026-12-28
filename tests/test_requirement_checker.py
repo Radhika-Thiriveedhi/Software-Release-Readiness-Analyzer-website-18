@@ -42,3 +42,13 @@ def test_requirement_checker_empty():
     from analyzer.requirement_checker import check_requirements
 
     assert check_requirements([])["total"] == 0
+
+
+def test_requirement_service_add_validation(app_factory):
+    from database.db import get_db
+    from services import requirement_service
+
+    app = app_factory("reqsv", seed_data=True)
+    with app.app_context():
+        ok, _m = requirement_service.add_requirement(get_db(), 1, "REQ-888", "Audit log export")
+        assert ok is True
