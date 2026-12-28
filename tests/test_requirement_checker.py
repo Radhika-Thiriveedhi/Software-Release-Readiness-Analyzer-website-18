@@ -36,3 +36,9 @@ def test_requirement_checker_blocked():
 
     out = check_requirements([{"id": 1, "is_mandatory": 1, "status": "blocked"}, {"id": 2, "is_mandatory": 1, "status": "verified"}])
     assert len(out["blocked_items"]) == 1
+
+
+def test_requirement_checker_empty():
+    from analyzer.requirement_checker import check_requirements
+
+    assert check_requirements([])["total"] == 0
