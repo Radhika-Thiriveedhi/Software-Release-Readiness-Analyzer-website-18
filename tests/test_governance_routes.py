@@ -46,3 +46,7 @@ def test_disallowed_doc_extension_rejected(app_factory):
     client = app_factory("docbad", seed_data=True).test_client()
     resp = client.post("/documents/upload", data={"release_id": "1", "doc_type": "qa_report", "title": "Bad", "file": (io.BytesIO(b"mz"), "bad.exe")}, content_type="multipart/form-data", follow_redirects=True)
     assert resp.status_code == 200
+
+
+def test_documents_empty_db_renders(app_factory):
+    assert app_factory("docemp", seed_data=False).test_client().get("/documents/").status_code == 200
