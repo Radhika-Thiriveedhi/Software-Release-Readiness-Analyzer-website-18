@@ -6,7 +6,8 @@ import sqlite3
 from typing import Any, Dict, List, Optional, Tuple
 
 from analyzer.test_completion_checker import check_test_completion
-from models import requirement_model, test_model
+from models import test_model
+from services._import_utils import resolve_linked_requirement_id
 from utils.constants import TEST_PRIORITIES, TEST_STATUSES, TEST_SUITES
 from utils.file_handler import read_tabular_file
 from utils.helpers import safe_float
@@ -86,12 +87,7 @@ def import_tests_from_file(
             errors.append(f"Row {idx + 2}: missing test_code or title.")
             continue
 
-        req_id = None
-        req_code = normalize_code(str(row.get("req_code", "")))
-        if req_code:
-            req_row = requirement_model.get_requirement_by_code(conn, release_id, req_code)
-            if req_row:
-                req_id = req_row["id"]
+        req_id = resolve_linked_requirement_id(conn, release_id, row.get("req_code", ""))
 
         ok, msg = add_test_case(
             conn,
