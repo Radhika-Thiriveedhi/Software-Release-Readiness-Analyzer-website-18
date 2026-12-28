@@ -58,3 +58,15 @@ def test_api_projects_fields_present(app_factory):
 def test_api_release_readiness_blockers_list(app_factory):
     res = app_factory("apiblk", seed_data=True).test_client().get("/api/releases/1/readiness").get_json()
     assert isinstance(res["blockers"], list) and res["decision"] in {"READY", "AT_RISK", "BLOCKED"}
+
+
+def test_health_release_count_matches_list(app_factory):
+    c = app_factory("hlthcnt", seed_data=True).test_client()
+    h = c.get("/api/health").get_json()
+    rels = c.get("/api/releases").get_json()
+    assert h["total_releases"] == rels["count"]
+
+
+def test_api_projects_count_consistency(app_factory):
+    res = app_factory("pjcnt", seed_data=True).test_client().get("/api/projects").get_json()
+    assert res["count"] == len(res["projects"])
