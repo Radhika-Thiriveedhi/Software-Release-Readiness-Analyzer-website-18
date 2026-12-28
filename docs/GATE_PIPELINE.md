@@ -5,3 +5,7 @@ ReleaseGuard computes normalized domain metrics (`requirements`, `testing`, `bug
 ## Blocker Override
 
 Any failing blocker rule (`is_blocker = 1`) or open critical defect/test forces decision `BLOCKED` regardless of weighted percentage score.
+
+## Metric Snapshot
+
+All domain checks feed into `build_metrics_snapshot` before `evaluate_rules` scores every policy.
