@@ -8,3 +8,9 @@ def test_approvals_rules_and_docs_pages_load(app_factory):
     assert client.get("/reports/1/preview").status_code == 200
     with client.get("/reports/1/export-json") as exp:
         assert exp.status_code == 200 and b"readiness_score" in exp.data
+
+
+def test_generate_pdf_report_route(app_factory):
+    client = app_factory("gpdf", seed_data=True).test_client()
+    with client.post("/reports/1/generate-pdf", data={"download_now": "1"}) as pdf:
+        assert pdf.status_code == 200 and pdf.data.startswith(b"%PDF-")
