@@ -8,3 +8,8 @@
 ## Release Readiness Endpoint
 
 - `GET /api/releases/<id>/readiness` — Live decision (`READY` / `AT_RISK` / `BLOCKED`), readiness score, risk score, and active blockers.
+
+## Gate Analytics Endpoints
+
+- `GET /api/analytics/gates` — Cross-release blocker pressure & portfolio readiness rollup.
+- `GET /api/releases/<id>/gate-analytics` — Single-release domain bottleneck ranking.
