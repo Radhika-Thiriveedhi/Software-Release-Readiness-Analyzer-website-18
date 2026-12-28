@@ -57,3 +57,7 @@ def test_404_error_template_renders(app_factory):
 def test_cookie_defaults(app_factory):
     cfg = app_factory("ck", seed_data=False).config
     assert cfg["SESSION_COOKIE_HTTPONLY"] is True and cfg["SESSION_COOKIE_SAMESITE"] == "Lax"
+
+
+def test_missing_sample_returns_404(app_factory):
+    assert app_factory("smp404", seed_data=False).test_client().get("/sample-data/nonexistent.csv").status_code == 404
