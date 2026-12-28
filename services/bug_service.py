@@ -6,7 +6,8 @@ import sqlite3
 from typing import Any, Dict, List, Optional, Tuple
 
 from analyzer.bug_checker import check_bugs
-from models import bug_model, requirement_model
+from models import bug_model
+from services._import_utils import resolve_linked_requirement_id
 from utils.constants import BUG_PRIORITIES, BUG_SEVERITIES, BUG_STATUSES
 from utils.file_handler import read_tabular_file
 from utils.validators import normalize_code, validate_code, validate_non_empty
@@ -89,12 +90,7 @@ def import_bugs_from_file(
             errors.append(f"Row {idx + 2}: missing bug_code or title.")
             continue
 
-        req_id = None
-        req_code = normalize_code(str(row.get("req_code", "")))
-        if req_code:
-            req_row = requirement_model.get_requirement_by_code(conn, release_id, req_code)
-            if req_row:
-                req_id = req_row["id"]
+        req_id = resolve_linked_requirement_id(conn, release_id, row.get("req_code", ""))
 
         ok, msg, _ = add_bug(
             conn,
