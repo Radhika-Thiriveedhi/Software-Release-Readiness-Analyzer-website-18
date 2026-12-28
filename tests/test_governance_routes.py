@@ -25,3 +25,12 @@ def test_create_rule_route(app_factory):
 
 def test_missing_rule_edit_redirects(app_factory):
     assert app_factory("rulmis", seed_data=False).test_client().get("/rules/9999/edit", follow_redirects=True).status_code == 200
+
+
+def test_upload_markdown_document(app_factory):
+    import io
+
+    client = app_factory("docup", seed_data=True).test_client()
+    assert client.get("/documents/upload").status_code == 200
+    resp = client.post("/documents/upload", data={"release_id": "1", "doc_type": "rollback_plan", "title": "Rollback SOP", "status": "approved", "file": (io.BytesIO(b"# Rollback steps"), "rollback.md")}, content_type="multipart/form-data", follow_redirects=True)
+    assert resp.status_code == 200 and b"Rollback SOP" in resp.data
