@@ -54,3 +54,7 @@ def test_documents_empty_db_renders(app_factory):
 
 def test_reports_hub_on_empty_workspace(app_factory):
     assert app_factory("repemp", seed_data=False).test_client().get("/reports/").status_code == 200
+
+
+def test_edit_existing_rule_renders(app_factory):
+    assert app_factory("ruledt", seed_data=True).test_client().get("/rules/1/edit").status_code == 200
