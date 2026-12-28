@@ -65,3 +65,8 @@ def test_health_release_count_matches_list(app_factory):
     h = c.get("/api/health").get_json()
     rels = c.get("/api/releases").get_json()
     assert h["total_releases"] == rels["count"]
+
+
+def test_api_projects_count_consistency(app_factory):
+    res = app_factory("pjcnt", seed_data=True).test_client().get("/api/projects").get_json()
+    assert res["count"] == len(res["projects"])
