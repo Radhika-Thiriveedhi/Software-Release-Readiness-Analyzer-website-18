@@ -107,3 +107,15 @@ def api_portfolio_gate_analytics():
         for r in rels
     ]
     return jsonify({"ok": True, "analytics": summarize_portfolio_gate_analytics(analyzed), "releases": analyzed})
+
+
+@api_bp.route("/releases/<int:release_id>/gate-analytics")
+def api_release_gate_analytics(release_id: int):
+    """Return detailed domain bottlenecks and blocker pressure for a single release."""
+    from analyzer.gate_analytics import summarize_release_gate_analytics
+
+    rel, err = _load_release_or_404(release_id)
+    if err is not None:
+        return err
+    report = analyze_release(get_db(), int(rel["id"]), save_result=False, trigger_source="api")
+    return jsonify({"ok": True, "analytics": summarize_release_gate_analytics(rel, report)})
