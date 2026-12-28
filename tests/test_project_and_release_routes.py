@@ -35,3 +35,8 @@ def test_session_switches_active_release(app_factory):
     rids = [r["id"] for r in client.get("/api/releases").get_json()["releases"]]
     assert len(rids) >= 2
     assert client.get(f"/analysis/?release_id={rids[-1]}").status_code == 200
+
+
+def test_missing_release_overview_redirects(app_factory):
+    resp = app_factory("relov404", seed_data=False).test_client().get("/releases/9999/overview", follow_redirects=True)
+    assert resp.status_code == 200 and b"not found" in resp.data
