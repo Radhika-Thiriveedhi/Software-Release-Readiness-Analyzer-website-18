@@ -58,3 +58,7 @@ def test_reports_hub_on_empty_workspace(app_factory):
 
 def test_edit_existing_rule_renders(app_factory):
     assert app_factory("ruledt", seed_data=True).test_client().get("/rules/1/edit").status_code == 200
+
+
+def test_toggle_rule_redirects(app_factory):
+    assert app_factory("rultog", seed_data=True).test_client().post("/rules/1/toggle", follow_redirects=True).status_code == 200
