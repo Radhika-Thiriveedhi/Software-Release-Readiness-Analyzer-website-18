@@ -41,3 +41,13 @@ def api_list_projects():
     """List software projects with release rollups."""
     projects = project_service.list_projects(get_db())
     return jsonify({"ok": True, "count": len(projects), "projects": projects})
+
+
+@api_bp.route("/releases")
+def api_list_releases():
+    """List release candidates with optional environment filter."""
+    env = request.args.get("environment", "").strip().lower()
+    releases = release_model.list_releases(get_db())
+    if env:
+        releases = [r for r in releases if str(r.get("environment", "")).lower() == env]
+    return jsonify({"ok": True, "count": len(releases), "releases": releases})
