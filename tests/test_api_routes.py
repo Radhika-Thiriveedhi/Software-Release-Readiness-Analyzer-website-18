@@ -17,3 +17,9 @@ def test_api_readiness_diagnostics_and_404(app_factory):
     diag = client.get("/api/diagnostics").get_json()
     assert diag["ok"] is True and "gate_config" in diag
     assert client.get("/api/releases/9999/readiness").status_code == 404
+
+
+def test_main_and_dashboard_pages(app_factory):
+    for seeded in (False, True):
+        c = app_factory(f"dash_{seeded}", seed_data=seeded).test_client()
+        assert c.get("/").status_code == 200 and c.get("/dashboard").status_code == 200
