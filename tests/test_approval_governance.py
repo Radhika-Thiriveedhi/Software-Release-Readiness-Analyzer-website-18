@@ -12,3 +12,8 @@ def test_request_and_decision_enforces_blocker_protection(app_factory):
         assert ok is True and aid is not None
         dec_ok, msg = approval_service.submit_approval_decision(conn, aid, "approved", "Force approve", 1)
         assert isinstance(dec_ok, bool) and isinstance(msg, str)
+
+
+def test_approval_details_page_renders(app_factory):
+    client = app_factory("appdtl", seed_data=True).test_client()
+    assert client.get("/approvals/1").status_code == 200
