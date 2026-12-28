@@ -1,0 +1,36 @@
+"""Read-only JSON REST API endpoints for ReleaseGuard portfolio, readiness, and blockers."""
+
+from __future__ import annotations
+
+from flask import Blueprint, current_app, jsonify, request
+
+from analyzer.release_analyzer import analyze_release
+from database.db import get_db
+from models import release_model
+from services import project_service, release_service
+from utils.security import audit_runtime_config
+
+api_bp = Blueprint("api", __name__, url_prefix="/api")
+
+
+def _load_release_or_404(release_id: int):
+    rel = release_model.get_release_by_id(get_db(), release_id)
+    if not rel:
+        return None, (jsonify({"ok": False, "error": "Release not found"}), 404)
+    return rel, None
+
+
+@api_bp.route("/health")
+def api_health():
+    """Return SQLite health, release/project totals, and runtime security posture."""
+    conn = get_db()
+    dash = release_service.get_dashboard_summary(conn)
+    return jsonify(
+        {
+            "ok": True,
+            "service": "ReleaseGuard",
+            "total_projects": dash.get("total_projects", 0),
+            "total_releases": dash.get("total_releases", 0),
+            "security": audit_runtime_config(current_app.config),
+        }
+    )
