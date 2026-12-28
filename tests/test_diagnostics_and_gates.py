@@ -17,3 +17,7 @@ def test_gate_audit_and_ranking():
     assert audit_release_gate({"decision": "BLOCKED", "blocker_count": 1, "readiness_score": 88.0})["passed"] is False
     ranked = rank_blocked_releases([{"version": "1.0", "latest_decision": "READY", "latest_score": 90}, {"version": "2.0", "latest_decision": "BLOCKED", "latest_score": 65}])
     assert ranked[0]["version"] == "2.0"
+
+
+def test_empty_blocker_categories():
+    assert summarize_blocker_categories([]) == {}
