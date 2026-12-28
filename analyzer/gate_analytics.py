@@ -21,3 +21,12 @@ def compute_blocker_pressure_index(blockers: list[dict[str, Any]]) -> dict[str, 
     pressure_index = round(min(100.0, raw), 1)
     band = "Critical" if pressure_index >= 60.0 else ("Elevated" if pressure_index >= 25.0 else "Moderate")
     return {"blocker_count": len(blockers), "pressure_index": pressure_index, "pressure_band": band}
+
+
+def rank_domain_bottlenecks(domain_scores: dict[str, Any]) -> list[dict[str, Any]]:
+    """Order release domains (requirements, testing, bugs, docs, deps) by lowest health score first."""
+    rows = [
+        {"domain": dom, "score": round(float(val or 0.0), 1), "deficit": round(max(0.0, 100.0 - float(val or 0.0)), 1)}
+        for dom, val in (domain_scores or {}).items()
+    ]
+    return sorted(rows, key=lambda r: (r["score"], r["domain"]))
