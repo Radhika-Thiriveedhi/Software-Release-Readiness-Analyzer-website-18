@@ -1,0 +1,18 @@
+"""Tests verifying generated PDF and JSON release audit artifacts."""
+
+from database.db import get_db
+from services import report_service
+from services.export_verifier import verify_export_artifact
+
+
+def test_generated_pdf_passes_export_verifier(app_factory, tmp_path):
+    app = app_factory("expver", seed_data=True)
+    with app.app_context():
+        pdf_path = report_service.generate_pdf_report(get_db(), 1, tmp_path / "pdfs")
+        res = verify_export_artifact(pdf_path)
+        assert res["exists"] is True and res["valid"] is True and res["size_bytes"] > 250
+
+
+def test_missing_artifact_fails_gracefully(tmp_path):
+    res = verify_export_artifact(tmp_path / "missing.pdf")
+    assert res["exists"] is False and res["valid"] is False
