@@ -184,3 +184,21 @@ def test_csv_imports_and_flask_routes_end_to_end(tmp_path: Path):
         assert ins_bug == 1
     finally:
         conn.close()
+
+
+def test_evaluate_release_bundle_minimal():
+    from analyzer.release_analyzer import evaluate_release_bundle
+    from rules.default_rules import DEFAULT_RELEASE_RULES
+
+    rules = [{**r, "is_active": 1, "id": idx} for idx, r in enumerate(DEFAULT_RELEASE_RULES, 1)]
+    rep = evaluate_release_bundle({"id": 1, "version": "1.0", "target_date": "2027-06-01"}, [], [], [], [], [], rules)
+    assert "decision" in rep and "readiness_score" in rep
+
+
+def test_evaluate_bundle_critical_bug():
+    from analyzer.release_analyzer import evaluate_release_bundle
+    from rules.default_rules import DEFAULT_RELEASE_RULES
+
+    rules = [{**r, "is_active": 1, "id": idx} for idx, r in enumerate(DEFAULT_RELEASE_RULES, 1)]
+    rep = evaluate_release_bundle({"id": 1, "version": "1.0", "target_date": "2027-06-01"}, [], [], [{"id": 1, "bug_code": "B1", "title": "Crash", "severity": "critical", "status": "open"}], [], [], rules)
+    assert rep["decision"] == "BLOCKED"
