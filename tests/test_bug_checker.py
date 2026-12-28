@@ -33,3 +33,27 @@ def test_bug_checker_empty():
     from analyzer.bug_checker import check_bugs
 
     assert check_bugs([])["open_total"] == 0
+
+
+def test_bug_service_validation_and_fallbacks(app_factory):
+    from database.db import get_db
+    from services import bug_service
+
+    app = app_factory("bugsv", seed_data=True)
+    with app.app_context():
+        ok, _m, _bid = bug_service.add_bug(get_db(), 1, "", "No code")
+        assert ok is False
+        ok2, _m2, bid2 = bug_service.add_bug(get_db(), 1, "BUG-888", "UI glitch", severity="weird", status="weird")
+        assert ok2 is True and bid2 > 0
+
+
+def test_duplicate_bug_code_rejected(app_factory):
+    from database.db import get_db
+    from services import bug_service
+
+    app = app_factory("bugdup", seed_data=True)
+    with app.app_context():
+        conn = get_db()
+        bug_service.add_bug(conn, 1, "BUG-889", "First bug")
+        ok, msg, _ = bug_service.add_bug(conn, 1, "bug-889", "Duplicate bug")
+        assert ok is False and "already exists" in msg
