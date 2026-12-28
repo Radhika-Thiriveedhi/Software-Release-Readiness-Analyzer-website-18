@@ -23,3 +23,8 @@ def test_project_invalid_code_rejected(app_factory):
     client = app_factory("prjbad", seed_data=False).test_client()
     resp = client.post("/projects/create", data={"code": "", "name": "Valid"}, follow_redirects=True)
     assert resp.status_code == 200 and client.get("/api/projects").get_json()["count"] == 0
+
+
+def test_edit_missing_project_safe(app_factory):
+    resp = app_factory("prjmis", seed_data=False).test_client().post("/projects/9999/edit", data={"name": "Nope"}, follow_redirects=True)
+    assert resp.status_code == 200
