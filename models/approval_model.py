@@ -60,26 +60,25 @@ def create_approval(
     return int(cur.lastrowid)
 
 
+_APPROVAL_SELECT = """
+    SELECT
+        a.*,
+        r.version AS release_version,
+        r.title AS release_title,
+        r.status AS release_status,
+        r.target_date,
+        p.id AS project_id,
+        p.name AS project_name,
+        p.code AS project_code
+    FROM approvals a
+    JOIN releases r ON r.id = a.release_id
+    JOIN projects p ON p.id = r.project_id
+"""
+
+
 def get_approval_by_id(conn: sqlite3.Connection, approval_id: int) -> Optional[Dict[str, Any]]:
     """Fetch a single approval record joined with release and project info."""
-    row = conn.execute(
-        """
-        SELECT
-            a.*,
-            r.version AS release_version,
-            r.title AS release_title,
-            r.status AS release_status,
-            r.target_date,
-            p.id AS project_id,
-            p.name AS project_name,
-            p.code AS project_code
-        FROM approvals a
-        JOIN releases r ON r.id = a.release_id
-        JOIN projects p ON p.id = r.project_id
-        WHERE a.id = ?
-        """,
-        (approval_id,),
-    ).fetchone()
+    row = conn.execute(f"{_APPROVAL_SELECT} WHERE a.id = ?", (approval_id,)).fetchone()
     return dict(row) if row else None
 
 
@@ -87,25 +86,9 @@ def list_approvals(
     conn: sqlite3.Connection, release_id: Optional[int] = None
 ) -> List[Dict[str, Any]]:
     """List approval sign-off entries for a release or across all releases."""
-    query = """
-        SELECT
-            a.*,
-            r.version AS release_version,
-            r.title AS release_title,
-            r.status AS release_status,
-            p.id AS project_id,
-            p.name AS project_name,
-            p.code AS project_code
-        FROM approvals a
-        JOIN releases r ON r.id = a.release_id
-        JOIN projects p ON p.id = r.project_id
-    """
-    params: List[Any] = []
-    if release_id is not None:
-        query += " WHERE a.release_id = ?"
-        params.append(release_id)
-    query += " ORDER BY a.created_at DESC, a.id DESC"
-    rows = conn.execute(query, params).fetchall()
+    where = "WHERE a.release_id = ?" if release_id is not None else ""
+    params = (release_id,) if release_id is not None else ()
+    rows = conn.execute(f"{_APPROVAL_SELECT} {where} ORDER BY a.created_at DESC, a.id DESC", params).fetchall()
     return [dict(row) for row in rows]
 
 

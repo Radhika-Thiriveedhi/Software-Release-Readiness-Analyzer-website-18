@@ -60,40 +60,23 @@ def list_rules(
 ) -> List[Dict[str, Any]]:
     """List configured rules ordered by blocker status and category."""
     if release_id is not None and include_global:
-        rows = conn.execute(
-            """
-            SELECT rr.*, r.version AS release_version, p.code AS project_code
-            FROM release_rules rr
-            LEFT JOIN releases r ON r.id = rr.release_id
-            LEFT JOIN projects p ON p.id = r.project_id
-            WHERE rr.release_id IS NULL OR rr.release_id = ?
-            ORDER BY rr.is_active DESC, rr.is_blocker DESC, rr.category ASC, rr.id ASC
-            """,
-            (release_id,),
-        ).fetchall()
+        where, params = "WHERE rr.release_id IS NULL OR rr.release_id = ?", (release_id,)
+        order = "rr.is_active DESC, rr.is_blocker DESC, rr.category ASC, rr.id ASC"
     elif release_id is not None:
-        rows = conn.execute(
-            """
-            SELECT rr.*, r.version AS release_version, p.code AS project_code
-            FROM release_rules rr
-            LEFT JOIN releases r ON r.id = rr.release_id
-            LEFT JOIN projects p ON p.id = r.project_id
-            WHERE rr.release_id = ?
-            ORDER BY rr.is_active DESC, rr.is_blocker DESC, rr.id ASC
-            """,
-            (release_id,),
-        ).fetchall()
+        where, params = "WHERE rr.release_id = ?", (release_id,)
+        order = "rr.is_active DESC, rr.is_blocker DESC, rr.id ASC"
     else:
-        rows = conn.execute(
-            """
-            SELECT rr.*, r.version AS release_version, p.code AS project_code
-            FROM release_rules rr
-            LEFT JOIN releases r ON r.id = rr.release_id
-            LEFT JOIN projects p ON p.id = r.project_id
-            ORDER BY rr.release_id IS NOT NULL, rr.is_active DESC, rr.is_blocker DESC, rr.category ASC, rr.id ASC
-            """
-        ).fetchall()
-    return [dict(row) for row in rows]
+        where, params = "", ()
+        order = "rr.release_id IS NOT NULL, rr.is_active DESC, rr.is_blocker DESC, rr.category ASC, rr.id ASC"
+    sql = f"""
+        SELECT rr.*, r.version AS release_version, p.code AS project_code
+        FROM release_rules rr
+        LEFT JOIN releases r ON r.id = rr.release_id
+        LEFT JOIN projects p ON p.id = r.project_id
+        {where}
+        ORDER BY {order}
+    """
+    return [dict(row) for row in conn.execute(sql, params).fetchall()]
 
 
 def get_active_rules_for_release(
