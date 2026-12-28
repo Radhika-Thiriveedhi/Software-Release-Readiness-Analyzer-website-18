@@ -61,3 +61,14 @@ def test_cookie_defaults(app_factory):
 
 def test_missing_sample_returns_404(app_factory):
     assert app_factory("smp404", seed_data=False).test_client().get("/sample-data/nonexistent.csv").status_code == 404
+
+
+def test_security_headers_on_404(app_factory):
+    resp = app_factory("h404", seed_data=False).test_client().get("/no-such-page")
+    assert resp.status_code == 404
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_redirect_rejects_protocol_relative():
+    assert is_safe_redirect_url("//attacker.example/login") is False
