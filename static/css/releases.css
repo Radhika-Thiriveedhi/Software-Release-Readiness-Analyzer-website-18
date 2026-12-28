@@ -44,3 +44,7 @@
   color: var(--rg-crimson);
   font-weight: 700;
 }
+
+.rg-score-num {
+  font-variant-numeric: tabular-nums;
+}
