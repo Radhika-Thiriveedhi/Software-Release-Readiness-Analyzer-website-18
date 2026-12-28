@@ -6,3 +6,5 @@
 ## Documentation Suite
 
 Published `ARCHITECTURE.md`, `SECURITY.md`, `API_REFERENCE.md`, `TESTING_GUIDE.md`, `GATE_SCORING.md`, `OPERATIONS_RUNBOOK.md`, and `CONTRIBUTING_GUIDE.md`.
+
+Ready for Contributor Analytics (`gate_analytics` & `signoff_readiness`).
