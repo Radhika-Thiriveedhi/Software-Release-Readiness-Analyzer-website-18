@@ -76,3 +76,7 @@ def test_test_import_missing_cols_raises(app_factory):
     with app.app_context():
         with pytest.raises(ValueError):
             test_service.import_tests_from_file(get_db(), 1, io.BytesIO(b"wrong,col\n1,2\n"), "bad.csv")
+
+
+def test_requirements_page_by_release_id(app_factory):
+    assert app_factory("reqrid", seed_data=True).test_client().get("/requirements/?release_id=1").status_code == 200
