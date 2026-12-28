@@ -51,3 +51,45 @@ def api_list_releases():
     if env:
         releases = [r for r in releases if str(r.get("environment", "")).lower() == env]
     return jsonify({"ok": True, "count": len(releases), "releases": releases})
+
+
+@api_bp.route("/releases/<int:release_id>/readiness")
+def api_release_readiness(release_id: int):
+    """Return live readiness evaluation scores, decision, risk, and blockers for a release."""
+    rel, err = _load_release_or_404(release_id)
+    if err is not None:
+        return err
+    report = analyze_release(get_db(), int(rel["id"]), save_result=False, trigger_source="api")
+    return jsonify(
+        {
+            "ok": True,
+            "release_id": rel["id"],
+            "version": rel["version"],
+            "readiness_score": report["readiness_score"],
+            "decision": report["decision"],
+            "risk_score": report["risk_score"],
+            "risk_level": report["risk_level"],
+            "blocker_count": report["blocker_count"],
+            "blockers": report["blockers"],
+        }
+    )
+
+
+@api_bp.route("/diagnostics")
+def api_diagnostics():
+    """Expose gate configuration thresholds and aggregate blocker posture."""
+    from analyzer.diagnostics import summarize_gate_configuration
+
+    conn = get_db()
+    dash = release_service.get_dashboard_summary(conn)
+    return jsonify(
+        {
+            "ok": True,
+            "gate_config": summarize_gate_configuration(current_app.config),
+            "portfolio_status": {
+                "ready_count": dash.get("ready_count", 0),
+                "at_risk_count": dash.get("at_risk_count", 0),
+                "blocked_count": dash.get("blocked_count", 0),
+            },
+        }
+    )
