@@ -27,3 +27,9 @@ def test_bug_checker_counts():
 
     out = check_bugs([{"id": 1, "severity": "critical", "status": "open"}, {"id": 2, "severity": "critical", "status": "closed"}])
     assert out["open_critical"] == 1 and out["open_total"] == 1
+
+
+def test_bug_checker_empty():
+    from analyzer.bug_checker import check_bugs
+
+    assert check_bugs([])["open_total"] == 0
