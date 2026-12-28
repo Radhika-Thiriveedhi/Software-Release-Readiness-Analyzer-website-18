@@ -3,19 +3,9 @@
 {% block page_title %}Deployment Blockers{% endblock %}
 {% block page_subtitle %}Conditions that strictly prevent this release from being approved for deployment{% endblock %}
 
+{% from "_macros.html" import active_release_toolbar %}
 {% block content %}
-<div class="rg-card mb-3">
-  <div class="rg-card-body py-2">
-    <form method="get" class="d-flex align-items-center gap-2" style="max-width: 480px;">
-      <label class="small fw-bold text-nowrap">Active Release:</label>
-      <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
-        {% for r in releases %}
-        <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
-        {% endfor %}
-      </select>
-    </form>
-  </div>
-</div>
+{{ active_release_toolbar(releases, active_release) }}
 
 {% if active_release and analysis %}
 <div class="rg-card">

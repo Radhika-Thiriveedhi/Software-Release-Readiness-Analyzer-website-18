@@ -1,0 +1,55 @@
+{% macro release_select_options(releases, active_release) %}
+  {% for r in releases %}
+  <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
+  {% endfor %}
+{% endmacro %}
+
+{% macro active_release_toolbar(releases, active_release, right_cols=0, left_col='col-md-5') %}
+<div class="rg-card mb-3">
+  <div class="rg-card-body py-2">
+    {% if right_cols %}
+    <div class="row g-2 align-items-center">
+      <div class="{{ left_col }}">
+        <form method="get" class="d-flex align-items-center gap-2">
+          <label class="small fw-bold text-nowrap">Active Release:</label>
+          <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
+            {{ release_select_options(releases, active_release) }}
+          </select>
+        </form>
+      </div>
+      {{ caller() }}
+    </div>
+    {% else %}
+    <form method="get" class="d-flex align-items-center gap-2" style="max-width: 480px;">
+      <label class="small fw-bold text-nowrap">Active Release:</label>
+      <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
+        {{ release_select_options(releases, active_release) }}
+      </select>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro release_picker_field(releases, active_release) %}
+<div class="col-md-6">
+  <label class="form-label">Release</label>
+  <select name="release_id" class="form-select" required>
+    {{ release_select_options(releases, active_release) }}
+  </select>
+</div>
+{% endmacro %}
+
+{% macro release_action_buttons(rel_id) %}
+<td class="text-end">
+  <a href="{{ url_for('releases.release_details', release_id=rel_id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+  <a href="{{ url_for('analysis.readiness_analysis', release_id=rel_id) }}" class="btn btn-sm btn-outline-secondary">Analyze</a>
+</td>
+{% endmacro %}
+
+{% macro rule_card_header(title_text) %}
+<div class="rg-card-header">
+  <h2 class="rg-card-title">{{ title_text }}</h2>
+  <a href="{{ url_for('rules.list_rules') }}" class="btn btn-sm btn-outline-secondary">Back to Rules</a>
+</div>
+{% endmacro %}
