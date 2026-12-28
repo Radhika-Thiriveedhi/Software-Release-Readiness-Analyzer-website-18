@@ -40,3 +40,10 @@ def test_session_switches_active_release(app_factory):
 def test_missing_release_overview_redirects(app_factory):
     resp = app_factory("relov404", seed_data=False).test_client().get("/releases/9999/overview", follow_redirects=True)
     assert resp.status_code == 200 and b"not found" in resp.data
+
+
+def test_release_compare_two_seeded(app_factory):
+    client = app_factory("relcmp", seed_data=True).test_client()
+    rids = [r["id"] for r in client.get("/api/releases").get_json()["releases"]]
+    resp = client.get(f"/releases/compare?base_id={rids[0]}&target_id={rids[1]}")
+    assert resp.status_code == 200
