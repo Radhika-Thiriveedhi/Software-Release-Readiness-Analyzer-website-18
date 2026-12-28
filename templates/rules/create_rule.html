@@ -1,3 +1,4 @@
+{% from "_macros.html" import rule_card_header %}
 {% extends "base.html" %}
 {% block title %}Create Release Rule — ReleaseGuard{% endblock %}
 {% block page_title %}Custom Rule Builder{% endblock %}
@@ -5,10 +6,7 @@
 
 {% block content %}
 <div class="rg-card mx-auto" style="max-width: 780px;">
-  <div class="rg-card-header">
-    <h2 class="rg-card-title">Define Release Gate Rule</h2>
-    <a href="{{ url_for('rules.list_rules') }}" class="btn btn-sm btn-outline-secondary">Back to Rules</a>
-  </div>
+  {{ rule_card_header("Define Release Gate Rule") }}
   <div class="rg-card-body">
     <form method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

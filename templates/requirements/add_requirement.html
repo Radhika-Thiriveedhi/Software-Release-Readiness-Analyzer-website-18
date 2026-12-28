@@ -1,3 +1,4 @@
+{% from "_macros.html" import release_picker_field %}
 {% extends "base.html" %}
 {% block title %}Add Requirement — ReleaseGuard{% endblock %}
 {% block page_title %}Add Release Requirement{% endblock %}
@@ -13,14 +14,7 @@
     <form method="post">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="row g-3">
-        <div class="col-md-6">
-          <label class="form-label">Release</label>
-          <select name="release_id" class="form-select" required>
-            {% for r in releases %}
-            <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
-            {% endfor %}
-          </select>
-        </div>
+        {{ release_picker_field(releases, active_release) }}
         <div class="col-md-3">
           <label class="form-label">Requirement Code</label>
           <input type="text" name="req_code" class="form-control rg-mono" placeholder="REQ-210" required>

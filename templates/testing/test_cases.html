@@ -10,20 +10,9 @@
 {% endif %}
 {% endblock %}
 
+{% from "_macros.html" import active_release_toolbar %}
 {% block content %}
-<div class="rg-card mb-3">
-  <div class="rg-card-body py-2">
-    <div class="row g-2 align-items-center">
-      <div class="col-md-5">
-        <form method="get" class="d-flex align-items-center gap-2">
-          <label class="small fw-bold text-nowrap">Active Release:</label>
-          <select name="release_id" class="form-select form-select-sm" onchange="this.form.submit()">
-            {% for r in releases %}
-            <option value="{{ r.id }}" {% if active_release and active_release.id == r.id %}selected{% endif %}>{{ r.project_code }} {{ r.version }} — {{ r.title }}</option>
-            {% endfor %}
-          </select>
-        </form>
-      </div>
+{% call active_release_toolbar(releases, active_release, right_cols=1, left_col="col-md-5") %}
       <div class="col-md-3">
         <input type="search" id="rgTestSearch" class="form-control form-control-sm" placeholder="Search tests...">
       </div>
@@ -38,9 +27,7 @@
         </form>
         {% endif %}
       </div>
-    </div>
-  </div>
-</div>
+{% endcall %}
 
 {% if active_release and summary %}
 <div class="row g-3 mb-3">

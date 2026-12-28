@@ -1,3 +1,4 @@
+{% from "_macros.html" import release_action_buttons %}
 {% extends "base.html" %}
 {% block title %}ReleaseGuard — Software Release Readiness Analyzer{% endblock %}
 {% block page_title %}Command Overview{% endblock %}
@@ -116,10 +117,7 @@
           </td>
           <td><span class="rg-badge {{ (rel.latest_decision or rel.status)|decision_badge }}">{{ rel.latest_decision or rel.status|upper }}</span></td>
           <td><span class="rg-badge {{ rel.latest_risk_level|risk_badge }}">{{ rel.latest_risk_level or 'PENDING' }}</span></td>
-          <td class="text-end">
-            <a href="{{ url_for('releases.release_details', release_id=rel.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
-            <a href="{{ url_for('analysis.readiness_analysis', release_id=rel.id) }}" class="btn btn-sm btn-outline-secondary">Analyze</a>
-          </td>
+          {{ release_action_buttons(rel.id) }}
         </tr>
         {% else %}
         <tr><td colspan="8" class="text-center py-4 text-muted">No releases configured yet. Create a project and release to begin.</td></tr>
