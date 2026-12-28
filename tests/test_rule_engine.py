@@ -86,3 +86,10 @@ def test_rule_evaluator_all_operators():
     assert _run("!=", 1, 0) is True
     assert _run("<=", 5, 5) is True
     assert _run("<", 2, 3) is True
+
+
+def test_invalid_operator_fails_validation():
+    from rules.rule_validator import validate_rule_payload
+
+    ok, err, _ = validate_rule_payload({"name": "Bad", "category": "bugs", "metric": "open_critical_bugs", "operator": "~=", "threshold_value": 0, "weight": 10, "is_blocker": 1})
+    assert ok is False and len(err) >= 1
