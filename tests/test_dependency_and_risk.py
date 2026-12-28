@@ -30,3 +30,7 @@ def test_blocked_dependency_appears_in_overview(app_factory):
         conn = get_db()
         ok, _ = release_service.add_dependency(conn, 2, "Payments v3", "service", "3.0", "blocked", "Payments")
         assert ok is True
+
+
+def test_empty_dependencies_clean():
+    assert check_dependencies([])["total"] == 0
