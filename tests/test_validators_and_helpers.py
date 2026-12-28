@@ -43,3 +43,12 @@ def test_sample_csv_files_exist():
 
     samp = Path(__file__).resolve().parent.parent / "sample_data"
     assert len(list(samp.glob("*.csv"))) >= 5
+
+
+def test_status_and_severity_badges():
+    from utils.helpers import severity_badge_class, status_badge_class
+
+    assert severity_badge_class("critical")
+    assert severity_badge_class("low")
+    assert status_badge_class("passed")
+    assert status_badge_class("failed")
