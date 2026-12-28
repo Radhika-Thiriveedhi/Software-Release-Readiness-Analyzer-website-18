@@ -26,3 +26,9 @@ def test_ci_workflow_exists():
 
 def test_quality_report_exact_zero_dict():
     assert collect_quality_report() == {"issues": [], "code_dupes": 0, "html_dupes": 0}
+
+
+def test_smoke_reports_positive_projects():
+    from scripts.verify_platform import run_smoke_verification
+
+    assert run_smoke_verification()["project_count"] >= 1
