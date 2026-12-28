@@ -51,3 +51,25 @@ def api_list_releases():
     if env:
         releases = [r for r in releases if str(r.get("environment", "")).lower() == env]
     return jsonify({"ok": True, "count": len(releases), "releases": releases})
+
+
+@api_bp.route("/releases/<int:release_id>/readiness")
+def api_release_readiness(release_id: int):
+    """Return live readiness evaluation scores, decision, risk, and blockers for a release."""
+    rel, err = _load_release_or_404(release_id)
+    if err is not None:
+        return err
+    report = analyze_release(get_db(), int(rel["id"]), save_result=False, trigger_source="api")
+    return jsonify(
+        {
+            "ok": True,
+            "release_id": rel["id"],
+            "version": rel["version"],
+            "readiness_score": report["readiness_score"],
+            "decision": report["decision"],
+            "risk_score": report["risk_score"],
+            "risk_level": report["risk_level"],
+            "blocker_count": report["blocker_count"],
+            "blockers": report["blockers"],
+        }
+    )
