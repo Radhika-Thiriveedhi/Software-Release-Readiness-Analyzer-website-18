@@ -5,3 +5,7 @@
 ## Portfolio Rollup
 
 `summarize_portfolio_gate_analytics` reports average pressure index and count of blocker-free releases.
+
+## Day 1 Milestone
+
+All unit, integration, and security header checks in `tests/test_gate_analytics.py` pass.
