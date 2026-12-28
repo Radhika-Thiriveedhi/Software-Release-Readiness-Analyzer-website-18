@@ -5,14 +5,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 
-def generate_recommendations(
-    req_summary: Dict[str, Any],
-    test_summary: Dict[str, Any],
-    bug_summary: Dict[str, Any],
-    doc_summary: Dict[str, Any],
-    dep_summary: Dict[str, Any],
-    rule_eval_summary: Dict[str, Any],
-) -> List[Dict[str, Any]]:
+def generate_recommendations(req_summary: Dict[str, Any], test_summary: Dict[str, Any], bug_summary: Dict[str, Any], doc_summary: Dict[str, Any], dep_summary: Dict[str, Any], rule_eval_summary: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Build ordered, specific next-step recommendations from failed gate findings."""
     recommendations: List[Dict[str, Any]] = []
 
