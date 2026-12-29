@@ -67,3 +67,8 @@ def test_portfolio_signoff_grade_b_c():
     assert b_res["grade"] == "B" and b_res["blocked_releases"] == 0
     c_res = summarize_portfolio_signoffs([{"version": "2.0", "signoff_gate": {"label": "Blocked"}}])
     assert c_res["grade"] == "C" and c_res["blocked_releases"] == 1
+
+
+def test_signoff_blocked_headline_lists_version():
+    msg = format_signoff_headline([{"version": "2.5.0", "signoff_gate": {"label": "Blocked"}}])
+    assert "2.5.0" in msg
