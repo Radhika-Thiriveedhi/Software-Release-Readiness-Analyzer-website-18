@@ -59,3 +59,22 @@ def audit_release_signoff_readiness(
         "signoff_gate": gate_badge,
         "pending_reviewers": list_pending_reviewers(approvals),
     }
+
+
+def summarize_portfolio_signoffs(audits: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate Approved, Awaiting Sign-Off, and Blocked counts across portfolio."""
+    if not audits:
+        return {"evaluated_releases": 0, "approved_releases": 0, "blocked_releases": 0, "grade": "A"}
+    approved = sum(1 for a in audits if a["signoff_gate"]["label"] == "Approved for Release")
+    blocked = sum(1 for a in audits if a["signoff_gate"]["label"] == "Blocked")
+    grade = "A" if blocked == 0 and approved == len(audits) else ("B" if blocked == 0 else "C")
+    return {"evaluated_releases": len(audits), "approved_releases": approved, "blocked_releases": blocked, "grade": grade}
+
+
+def format_signoff_headline(audits: list[dict[str, Any]]) -> str:
+    """Format concise executive summary of releases awaiting approvals or blocked."""
+    blocked = [a for a in audits if a["signoff_gate"]["label"] == "Blocked"]
+    if not blocked:
+        return "Zero releases currently blocked by stakeholder rejections or gate blockers."
+    tags = ", ".join(str(a.get("version", "")) for a in blocked[:3])
+    return f"Sign-off blocked on release(s): {tags}"
