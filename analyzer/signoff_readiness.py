@@ -41,3 +41,21 @@ def list_pending_reviewers(approvals: list[dict[str, Any]]) -> list[str]:
             role = a.get("reviewer_role", "Stakeholder")
             pending.append(f"{name} ({role})")
     return pending
+
+
+def audit_release_signoff_readiness(
+    release: dict[str, Any],
+    report: dict[str, Any],
+    approvals: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Assemble technical gate status, approval quorum, and pending reviewer list."""
+    quorum = compute_approval_quorum(approvals)
+    gate_badge = format_signoff_gate_badge(report.get("decision", "BLOCKED"), quorum)
+    return {
+        "release_id": release.get("id"),
+        "version": release.get("version", ""),
+        "technical_decision": report.get("decision", "BLOCKED"),
+        "quorum": quorum,
+        "signoff_gate": gate_badge,
+        "pending_reviewers": list_pending_reviewers(approvals),
+    }
