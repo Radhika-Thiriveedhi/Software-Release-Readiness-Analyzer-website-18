@@ -46,3 +46,7 @@ def test_rejection_overrides_ready_to_blocked():
         [{"decision": "approved"}, {"decision": "rejected", "reviewer_name": "Sec", "reviewer_role": "Security Lead"}],
     )
     assert audit["signoff_gate"]["label"] == "Blocked"
+
+
+def test_empty_portfolio_signoff_grade_a():
+    assert summarize_portfolio_signoffs([]) == {"evaluated_releases": 0, "approved_releases": 0, "blocked_releases": 0, "grade": "A"}
