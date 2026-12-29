@@ -60,3 +60,10 @@ def test_signoff_endpoint_headers(app_factory):
 
 def test_signoff_headline_clean_case():
     assert "Zero releases" in format_signoff_headline([{"version": "1.0", "signoff_gate": {"label": "Approved for Release"}}])
+
+
+def test_portfolio_signoff_grade_b_c():
+    b_res = summarize_portfolio_signoffs([{"signoff_gate": {"label": "Awaiting Sign-Off"}}])
+    assert b_res["grade"] == "B" and b_res["blocked_releases"] == 0
+    c_res = summarize_portfolio_signoffs([{"version": "2.0", "signoff_gate": {"label": "Blocked"}}])
+    assert c_res["grade"] == "C" and c_res["blocked_releases"] == 1
