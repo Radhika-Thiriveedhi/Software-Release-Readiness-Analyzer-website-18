@@ -13,3 +13,8 @@
 
 - `GET /api/analytics/gates` — Cross-release blocker pressure & portfolio readiness rollup.
 - `GET /api/releases/<id>/gate-analytics` — Single-release domain bottleneck ranking.
+
+## Sign-Off Governance Endpoints
+
+- `GET /api/analytics/signoffs` — Portfolio stakeholder quorum summary.
+- `GET /api/releases/<id>/signoff-audit` — Release quorum & pending reviewer breakdown.
