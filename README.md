@@ -78,3 +78,9 @@ All unit, integration, rule-engine, blocker, simulation, PDF report, and HTTP ro
 python scripts/check_quality.py
 python scripts/verify_platform.py
 ```
+
+## Analytics & Governance APIs
+
+- Gate Pressure & Bottlenecks (`GET /api/analytics/gates`) — [docs/GATE_ANALYTICS.md](docs/GATE_ANALYTICS.md)
+- Stakeholder Sign-Off Readiness (`GET /api/analytics/signoffs`) — [docs/SIGNOFF_READINESS.md](docs/SIGNOFF_READINESS.md)
+- [Contributors Roster](docs/CONTRIBUTORS.md) & [Contribution Guide](docs/CONTRIBUTING_GUIDE.md)
