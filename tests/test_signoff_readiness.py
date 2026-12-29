@@ -56,3 +56,7 @@ def test_signoff_endpoint_headers(app_factory):
     resp = app_factory("sghdr", seed_data=False).test_client().get("/api/analytics/signoffs")
     assert resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_signoff_headline_clean_case():
+    assert "Zero releases" in format_signoff_headline([{"version": "1.0", "signoff_gate": {"label": "Approved for Release"}}])
