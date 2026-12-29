@@ -1,0 +1,26 @@
+"""Unit and API tests for stakeholder sign-off governance analytics."""
+
+from analyzer.signoff_readiness import (
+    audit_release_signoff_readiness,
+    compute_approval_quorum,
+    format_signoff_gate_badge,
+    format_signoff_headline,
+    list_pending_reviewers,
+    summarize_portfolio_signoffs,
+)
+
+
+def test_quorum_calculation_and_badges():
+    q = compute_approval_quorum([{"decision": "approved"}, {"decision": "approved"}], required_signoffs=2)
+    assert q["quorum_met"] is True and q["quorum_pct"] == 100.0
+    assert format_signoff_gate_badge("READY", q)["label"] == "Approved for Release"
+    assert format_signoff_gate_badge("BLOCKED", q)["label"] == "Blocked"
+    assert format_signoff_gate_badge("READY", {"quorum_met": False, "rejected_count": 0})["label"] == "Awaiting Sign-Off"
+
+
+def test_pending_reviewers_formatting():
+    names = list_pending_reviewers([
+        {"reviewer_name": "Priya", "reviewer_role": "QA Lead", "decision": "pending"},
+        {"reviewer_name": "Arun", "reviewer_role": "Security", "decision": "approved"},
+    ])
+    assert names == ["Priya (QA Lead)"]
