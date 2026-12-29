@@ -33,7 +33,11 @@ def run_smoke_verification() -> dict:
 
         projects = client.get("/api/projects").get_json()["projects"]
         releases = client.get("/api/releases").get_json()["releases"]
-        return {"ok": True, "project_count": len(projects), "release_count": len(releases)}
+        rid = releases[0]["id"]
+        for extra in ("/api/analytics/gates", "/api/analytics/signoffs", f"/api/releases/{rid}/gate-analytics", f"/api/releases/{rid}/signoff-audit"):
+            if client.get(extra).status_code != 200:
+                raise RuntimeError(f"Smoke GET {extra} failed")
+        return {"ok": True, "project_count": len(projects), "release_count": len(releases), "analytics_checked": True}
 
 
 if __name__ == "__main__":
