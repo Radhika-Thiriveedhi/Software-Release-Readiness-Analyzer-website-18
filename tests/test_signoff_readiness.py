@@ -50,3 +50,9 @@ def test_rejection_overrides_ready_to_blocked():
 
 def test_empty_portfolio_signoff_grade_a():
     assert summarize_portfolio_signoffs([]) == {"evaluated_releases": 0, "approved_releases": 0, "blocked_releases": 0, "grade": "A"}
+
+
+def test_signoff_endpoint_headers(app_factory):
+    resp = app_factory("sghdr", seed_data=False).test_client().get("/api/analytics/signoffs")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
