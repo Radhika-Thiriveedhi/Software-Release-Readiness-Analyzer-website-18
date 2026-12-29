@@ -16,3 +16,11 @@ def test_quorum_calculation_and_badges():
     assert format_signoff_gate_badge("READY", q)["label"] == "Approved for Release"
     assert format_signoff_gate_badge("BLOCKED", q)["label"] == "Blocked"
     assert format_signoff_gate_badge("READY", {"quorum_met": False, "rejected_count": 0})["label"] == "Awaiting Sign-Off"
+
+
+def test_pending_reviewers_formatting():
+    names = list_pending_reviewers([
+        {"reviewer_name": "Priya", "reviewer_role": "QA Lead", "decision": "pending"},
+        {"reviewer_name": "Arun", "reviewer_role": "Security", "decision": "approved"},
+    ])
+    assert names == ["Priya (QA Lead)"]
