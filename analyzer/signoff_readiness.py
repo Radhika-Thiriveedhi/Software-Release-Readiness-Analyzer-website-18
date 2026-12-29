@@ -20,3 +20,13 @@ def compute_approval_quorum(approvals: list[dict[str, Any]], required_signoffs: 
         "quorum_met": approved >= required_signoffs and rejected == 0,
         "quorum_pct": pct,
     }
+
+
+def format_signoff_gate_badge(gate_decision: str, quorum: dict[str, Any]) -> dict[str, str]:
+    """Classify technical readiness plus stakeholder sign-off quorum into release badge."""
+    dec = str(gate_decision or "BLOCKED").upper()
+    if dec == "BLOCKED" or int(quorum.get("rejected_count", 0)) > 0:
+        return {"label": "Blocked", "tone": "crimson"}
+    if dec == "READY" and bool(quorum.get("quorum_met", False)):
+        return {"label": "Approved for Release", "tone": "pine"}
+    return {"label": "Awaiting Sign-Off", "tone": "amber"}
