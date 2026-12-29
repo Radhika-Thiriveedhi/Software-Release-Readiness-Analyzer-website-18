@@ -37,3 +37,12 @@ def test_signoff_api_endpoints(app_factory):
 
 def test_missing_release_signoff_404(app_factory):
     assert app_factory("sg404", seed_data=False).test_client().get("/api/releases/9999/signoff-audit").status_code == 404
+
+
+def test_rejection_overrides_ready_to_blocked():
+    audit = audit_release_signoff_readiness(
+        {"id": 1, "version": "3.0.0"},
+        {"decision": "READY"},
+        [{"decision": "approved"}, {"decision": "rejected", "reviewer_name": "Sec", "reviewer_role": "Security Lead"}],
+    )
+    assert audit["signoff_gate"]["label"] == "Blocked"
