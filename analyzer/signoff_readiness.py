@@ -69,3 +69,12 @@ def summarize_portfolio_signoffs(audits: list[dict[str, Any]]) -> dict[str, Any]
     blocked = sum(1 for a in audits if a["signoff_gate"]["label"] == "Blocked")
     grade = "A" if blocked == 0 and approved == len(audits) else ("B" if blocked == 0 else "C")
     return {"evaluated_releases": len(audits), "approved_releases": approved, "blocked_releases": blocked, "grade": grade}
+
+
+def format_signoff_headline(audits: list[dict[str, Any]]) -> str:
+    """Format concise executive summary of releases awaiting approvals or blocked."""
+    blocked = [a for a in audits if a["signoff_gate"]["label"] == "Blocked"]
+    if not blocked:
+        return "Zero releases currently blocked by stakeholder rejections or gate blockers."
+    tags = ", ".join(str(a.get("version", "")) for a in blocked[:3])
+    return f"Sign-off blocked on release(s): {tags}"
