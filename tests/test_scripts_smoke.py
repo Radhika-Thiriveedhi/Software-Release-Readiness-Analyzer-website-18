@@ -32,3 +32,9 @@ def test_smoke_reports_positive_projects():
     from scripts.verify_platform import run_smoke_verification
 
     assert run_smoke_verification()["project_count"] >= 1
+
+
+def test_smoke_checks_analytics_endpoints():
+    from scripts.verify_platform import run_smoke_verification
+
+    assert run_smoke_verification().get("analytics_checked") is True
