@@ -119,3 +119,20 @@ def api_release_gate_analytics(release_id: int):
         return err
     report = analyze_release(get_db(), int(rel["id"]), save_result=False, trigger_source="api")
     return jsonify({"ok": True, "analytics": summarize_release_gate_analytics(rel, report)})
+
+
+@api_bp.route("/analytics/signoffs")
+def api_portfolio_signoffs():
+    """Return stakeholder approval quorum and governance gate summary across releases."""
+    from analyzer.signoff_readiness import audit_release_signoff_readiness, summarize_portfolio_signoffs
+    from models import approval_model
+
+    conn = get_db()
+    rels = release_model.list_releases(conn)
+    audits = []
+    for rel in rels:
+        rid = int(rel["id"])
+        rep = analyze_release(conn, rid, save_result=False, trigger_source="api")
+        apps = approval_model.list_approvals(conn, release_id=rid)
+        audits.append(audit_release_signoff_readiness(rel, rep, apps))
+    return jsonify({"ok": True, "signoffs": summarize_portfolio_signoffs(audits), "releases": audits})
