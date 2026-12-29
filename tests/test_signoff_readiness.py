@@ -24,3 +24,16 @@ def test_pending_reviewers_formatting():
         {"reviewer_name": "Arun", "reviewer_role": "Security", "decision": "approved"},
     ])
     assert names == ["Priya (QA Lead)"]
+
+
+def test_signoff_api_endpoints(app_factory):
+    client = app_factory("sgapi", seed_data=True).test_client()
+    port = client.get("/api/analytics/signoffs").get_json()
+    assert port["ok"] is True and port["signoffs"]["evaluated_releases"] >= 2
+    rid = client.get("/api/releases").get_json()["releases"][0]["id"]
+    single = client.get(f"/api/releases/{rid}/signoff-audit").get_json()
+    assert single["ok"] is True and single["audit"]["release_id"] == rid
+
+
+def test_missing_release_signoff_404(app_factory):
+    assert app_factory("sg404", seed_data=False).test_client().get("/api/releases/9999/signoff-audit").status_code == 404
